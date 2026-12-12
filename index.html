@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>meow.gg</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* CAT BACKGROUND */
+
+.cat-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.cat {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 25px;
+    opacity: 0.16;
+    filter: grayscale(35%);
+}
+
+.cat1 { top: 8%; left: 5%; transform: rotate(-13deg); }
+.cat2 { top: 12%; right: 7%; transform: rotate(12deg); }
+.cat3 { top: 48%; left: 12%; transform: rotate(9deg); }
+.cat4 { top: 55%; right: 9%; transform: rotate(-12deg); }
+.cat5 { bottom: -4%; left: 36%; transform: rotate(8deg); }
+.cat6 { top: 29%; left: 44%; transform: rotate(-8deg); }
+.cat7 { bottom: 8%; right: 30%; transform: rotate(14deg); }
+
+/* NAVIGATION */
+
+nav {
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    border-bottom: 1px solid #202020;
+    background: rgba(5,5,5,0.8);
+    backdrop-filter: blur(12px);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: white;
+}
+
+.logo span {
+    color: #999;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #999;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: white;
+}
+
+/* MAIN HOME SCREEN */
+
+main {
+    min-height: calc(100vh - 75px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px 100px;
+    text-align: center;
+}
+
+.welcome {
+    font-size: clamp(40px, 7vw, 65px);
+    font-weight: 800;
+    letter-spacing: -3px;
+    margin-bottom: 15px;
+}
+
+.subtitle {
+    color: #888;
+    font-size: 15px;
+    margin-bottom: 38px;
+}
+
+/* SEARCH BAR */
+
+.search-container {
+    width: 100%;
+    max-width: 620px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 62px;
+    background: #111;
+    border: 1px solid #303030;
+    border-radius: 15px;
+    padding: 0 8px 0 20px;
+    transition: 0.25s;
+}
+
+.search-box:focus-within {
+    border-color: #777;
+    box-shadow: 0 0 25px rgba(255,255,255,0.06);
+}
+
+.search-icon {
+    font-size: 20px;
+    color: #777;
+    margin-right: 13px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 15px;
+}
+
+input::placeholder {
+    color: #777;
+}
+
+.search-button {
+    height: 46px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 10px;
+    background: white;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.search-button:hover {
+    background: #cccccc;
+    transform: scale(1.03);
+}
+
+.hint {
+    color: #666;
+    font-size: 12px;
+    margin-top: 16px;
+}
+
+/* FUTURE SECTIONS */
+
+.future {
+    min-height: 300px;
+    padding: 90px 20px;
+    text-align: center;
+    border-top: 1px solid #202020;
+    scroll-margin-top: 20px;
+}
+
+.future h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.future p {
+    color: #888;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #555;
+    font-size: 12px;
+    border-top: 1px solid #202020;
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 0 18px;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .cat {
+        width: 120px;
+        height: 120px;
+    }
+
+    .search-box {
+        height: 56px;
+    }
+
+    .search-button {
+        padding: 0 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- CAT PHOTOGRAPHS -->
+
+<div class="cat-background">
+    <img class="cat cat1"
+    src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400"
+    alt="">
+
+    <img class="cat cat2"
+    src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400"
+    alt="">
+
+    <img class="cat cat3"
+    src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400"
+    alt="">
+
+    <img class="cat cat4"
+    src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=400"
+    alt="">
+
+    <img class="cat cat5"
+    src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400"
+    alt="">
+
+    <img class="cat cat6"
+    src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400"
+    alt="">
+
+    <img class="cat cat7"
+    src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400"
+    alt="">
+</div>
+
+<!-- NAVIGATION -->
+
+<nav>
+    <div class="logo">meow<span>.gg</span></div>
+
+    <div class="nav-links">
+        <a href="#" class="active">Home</a>
+        <a href="#games">Games</a>
+        <a href="#ai">AI</a>
+    </div>
+</nav>
+
+<!-- HOME PAGE -->
+
+<main>
+    <h1 class="welcome">Welcome to meow.gg<span>.</span></h1>
+
+    <p class="subtitle">
+        Your little corner of the internet.
+    </p>
+
+    <div class="search-container">
+
+        <form class="search-box" id="searchForm">
+
+            <span class="search-icon">⌕</span>
+
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="Search the internet or enter a URL..."
+                autocomplete="off"
+                required
+            >
+
+            <button class="search-button" type="submit">
+                Search
+            </button>
+
+        </form>
+
+        <p class="hint">
+            Search powered by DuckDuckGo
+        </p>
+
+    </div>
+</main>
+
+<!-- FUTURE PAGES -->
+
+<section class="future" id="games">
+    <h2>Games 🎮</h2>
+    <p>Something fun is coming soon.</p>
+</section>
+
+<section class="future" id="ai">
+    <h2>Meow AI 🐱</h2>
+    <p>Your AI assistant is coming soon.</p>
+</section>
+
+<footer>
+    © 2026 meow.gg — Made with 🐱
+</footer>
+
+<!-- SEARCH SYSTEM -->
+
+<script>
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+
+searchForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let query = searchInput.value.trim();
+
+    if (!query) return;
+
+    // Detect a website address
+    const looksLikeURL =
+        /^(https?:\/\/|www\.)/i.test(query) ||
+        /^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$/i.test(query);
+
+    if (looksLikeURL) {
+        let address = query;
+
+        if (!/^https?:\/\//i.test(address)) {
+            address = "https://" + address;
+        }
+
+        try {
+            const url = new URL(address);
+
+            if (url.protocol === "http:" ||
+                url.protocol === "https:") {
+                window.location.href = url.href;
+                return;
+            }
+        } catch (error) {
+            // If it isn't a valid URL, search it instead.
+        }
+    }
+
+    // Normal searches go to DuckDuckGo
+    window.location.href =
+        "https://duckduckgo.com/?q=" +
+        encodeURIComponent(query);
+});
+</script>
+
+</body>
+</html>
