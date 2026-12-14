@@ -2101,6 +2101,11 @@ window.addEventListener("load", function() {
     }
 });
 </script>
-
+<script>
+window.addEventListener("beforeunload", function (event) {
+    event.preventDefault();
+    event.returnValue = "";
+});
+</script>
 </body>
 </html>
