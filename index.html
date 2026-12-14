@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,13 @@ body {
     overflow-x: hidden;
 }
 
-/* CAT BACKGROUND */
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
 
 .cat-background {
     position: fixed;
@@ -31,15 +36,25 @@ body {
     z-index: -1;
 }
 
+
 .cat {
     position: absolute;
     width: 190px;
     height: 190px;
-    object-fit: cover;
-    border-radius: 25px;
-    opacity: 0.16;
-    filter: grayscale(35%);
+    opacity: 0.22;
+    overflow: hidden;
+    border-radius: 18px;
+    transform-origin: center;
 }
+
+.cat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+    display: block;
+}
+
 
 .cat1 { top: 8%; left: 5%; transform: rotate(-13deg); }
 .cat2 { top: 12%; right: 7%; transform: rotate(12deg); }
@@ -49,7 +64,81 @@ body {
 .cat6 { top: 29%; left: 44%; transform: rotate(-8deg); }
 .cat7 { bottom: 8%; right: 30%; transform: rotate(14deg); }
 
-/* NAVIGATION */
+.browser {
+    min-height: 100vh;
+}
+
+.tab-bar {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px 0;
+    background: #090909;
+    border-bottom: 1px solid #252525;
+    overflow-x: auto;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    min-width: 110px;
+    max-width: 190px;
+    padding: 0 12px;
+    background: #151515;
+    border: 1px solid #252525;
+    border-bottom: none;
+    border-radius: 9px 9px 0 0;
+    color: #999;
+    cursor: pointer;
+    flex: 0 1 175px;
+}
+
+.tab.active {
+    background: #202020;
+    color: white;
+    border-color: #383838;
+}
+
+.tab-title {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+
+.close-tab {
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 17px;
+    border-radius: 5px;
+    width: 22px;
+    height: 22px;
+}
+
+.close-tab:hover {
+    background: #444;
+    color: white;
+}
+
+.new-tab {
+    flex: 0 0 32px;
+    height: 32px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #aaa;
+    font-size: 23px;
+}
+
+.new-tab:hover {
+    background: #252525;
+    color: white;
+}
 
 nav {
     height: 75px;
@@ -58,8 +147,11 @@ nav {
     justify-content: space-between;
     padding: 0 7%;
     border-bottom: 1px solid #202020;
-    background: rgba(5,5,5,0.8);
+    background: rgba(5,5,5,0.85);
     backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
 .logo {
@@ -67,6 +159,7 @@ nav {
     font-weight: 800;
     letter-spacing: -1px;
     color: white;
+    cursor: pointer;
 }
 
 .logo span {
@@ -78,32 +171,34 @@ nav {
     gap: 30px;
 }
 
-.nav-links a {
+.nav-links button {
+    background: none;
+    border: none;
     color: #999;
-    text-decoration: none;
     font-size: 14px;
-    transition: 0.2s;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
+.nav-links button:hover,
+.nav-links button.active {
     color: white;
 }
 
-/* MAIN HOME SCREEN */
+.page-content {
+    min-height: calc(100vh - 148px);
+}
 
-main {
-    min-height: calc(100vh - 75px);
+.home-page {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 30px 20px 100px;
     text-align: center;
+    min-height: calc(100vh - 123px);
 }
 
 .welcome {
-    font-size: clamp(40px, 7vw, 65px);
+    font-size: clamp(40px,7vw,65px);
     font-weight: 800;
     letter-spacing: -3px;
     margin-bottom: 15px;
@@ -114,8 +209,6 @@ main {
     font-size: 15px;
     margin-bottom: 38px;
 }
-
-/* SEARCH BAR */
 
 .search-container {
     width: 100%;
@@ -131,7 +224,6 @@ main {
     border: 1px solid #303030;
     border-radius: 15px;
     padding: 0 8px 0 20px;
-    transition: 0.25s;
 }
 
 .search-box:focus-within {
@@ -145,7 +237,7 @@ main {
     margin-right: 13px;
 }
 
-input {
+.search-box input {
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -156,7 +248,7 @@ input {
     font-size: 15px;
 }
 
-input::placeholder {
+.search-box input::placeholder {
     color: #777;
 }
 
@@ -168,13 +260,10 @@ input::placeholder {
     background: white;
     color: black;
     font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
 }
 
 .search-button:hover {
-    background: #cccccc;
-    transform: scale(1.03);
+    background: #ccc;
 }
 
 .hint {
@@ -183,23 +272,238 @@ input::placeholder {
     margin-top: 16px;
 }
 
-/* FUTURE SECTIONS */
-
-.future {
-    min-height: 300px;
-    padding: 90px 20px;
-    text-align: center;
-    border-top: 1px solid #202020;
-    scroll-margin-top: 20px;
+.content-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 65px 25px;
 }
 
-.future h2 {
-    font-size: 32px;
+.page-title {
+    font-size: 38px;
     margin-bottom: 12px;
 }
 
-.future p {
+.page-description {
     color: #888;
+    margin-bottom: 35px;
+}
+
+.panel, .result-card {
+    background: rgba(17,17,17,0.95);
+    border: 1px solid #292929;
+    border-radius: 14px;
+    padding: 22px;
+    margin-top: 18px;
+}
+
+.panel h2, .result-card h2 {
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.panel p, .result-card p {
+    color: #bbb;
+    line-height: 1.7;
+}
+
+.result-link, .browser-button {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 10px 15px;
+    border: 1px solid #444;
+    border-radius: 9px;
+    background: #222;
+    color: white;
+    text-decoration: none;
+}
+
+.result-link:hover, .browser-button:hover {
+    background: #383838;
+}
+
+.related-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.related-list button {
+    background: #202020;
+    color: #ddd;
+    border: 1px solid #383838;
+    border-radius: 20px;
+    padding: 10px 15px;
+}
+
+.related-list button:hover {
+    background: #333;
+}
+
+.status {
+    color: #999;
+    margin-top: 22px;
+    line-height: 1.6;
+}
+
+.status.error {
+    color: #ff9999;
+}
+
+.address-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.address-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 45px;
+    padding: 0 15px;
+    background: #111;
+    color: white;
+    border: 1px solid #383838;
+    border-radius: 9px;
+    outline: none;
+}
+
+.address-bar button {
+    background: #252525;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 9px;
+    padding: 0 16px;
+}
+
+.address-bar button:hover {
+    background: #383838;
+}
+
+.website-frame {
+    width: 100%;
+    height: calc(100vh - 260px);
+    min-height: 450px;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    background: white;
+}
+
+.website-note {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.game-library {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.game-card {
+    background: #151515;
+    border: 1px solid #303030;
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.game-card:hover {
+    background: #222;
+    border-color: #777;
+    transform: translateY(-3px);
+}
+
+.game-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.game-card h2 {
+    margin-bottom: 8px;
+}
+
+.game-card p {
+    color: #999;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.game-card button {
+    margin-top: 18px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 9px;
+    background: white;
+    color: black;
+    font-weight: bold;
+}
+
+.game-screen {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.game-screen canvas {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin: 15px auto;
+    background: #87ceeb;
+    border-radius: 10px;
+}
+
+.game-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.game-controls button {
+    padding: 11px 18px;
+    border: 1px solid #444;
+    border-radius: 9px;
+    background: #252525;
+    color: white;
+}
+
+.game-controls button:hover {
+    background: #444;
+}
+
+.game-stats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: #ddd;
+    margin: 15px 0;
+}
+
+.upgrade-card {
+    background: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+.upgrade-card button {
+    margin-top: 10px;
+    padding: 9px 14px;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 7px;
 }
 
 footer {
@@ -211,174 +515,1590 @@ footer {
 }
 
 @media (max-width: 600px) {
-    nav {
-        padding: 0 18px;
-    }
-
-    .nav-links {
-        gap: 15px;
-    }
-
-    .nav-links a {
-        font-size: 12px;
-    }
-
-    .cat {
-        width: 120px;
-        height: 120px;
-    }
-
-    .search-box {
-        height: 56px;
-    }
-
-    .search-button {
-        padding: 0 14px;
-    }
+    nav { padding: 0 18px; }
+    .nav-links { gap: 15px; }
+    .nav-links button { font-size: 12px; }
+    .cat { width: 120px; height: 120px; font-size: 65px; }
+    .search-box { height: 56px; }
+    .search-button { padding: 0 14px; }
+    .tab { min-width: 95px; }
+    .website-frame { min-height: 350px; }
+    .address-bar { flex-wrap: wrap; }
+    .address-bar input { flex-basis: 100%; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- CAT PHOTOGRAPHS -->
+
 
 <div class="cat-background">
-    <img class="cat cat1"
-    src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400"
-    alt="">
+    <div class="cat cat1">
+        <img src="https://cataas.com/cat/says/MEOW%20MODE?fontSize=35&fontColor=white" alt="Meow mode cat">
+    </div>
 
-    <img class="cat cat2"
-    src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400"
-    alt="">
+    <div class="cat cat2">
+        <img src="https://cataas.com/cat/says/I%20OWN%20THIS%20HOUSE?fontSize=25&fontColor=white" alt="Cat owning the house">
+    </div>
 
-    <img class="cat cat3"
-    src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400"
-    alt="">
+    <div class="cat cat3">
+        <img src="https://cataas.com/cat/says/NO%20THOUGHTS?fontSize=35&fontColor=white" alt="No thoughts cat">
+    </div>
 
-    <img class="cat cat4"
-    src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=400"
-    alt="">
+    <div class="cat cat4">
+        <img src="https://cataas.com/cat/says/GIVE%20ME%20FISH?fontSize=30&fontColor=white" alt="Hungry cat">
+    </div>
 
-    <img class="cat cat5"
-    src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400"
-    alt="">
+    <div class="cat cat5">
+        <img src="https://cataas.com/cat/says/I%20AM%20THE%20BOSS?fontSize=25&fontColor=white" alt="Boss cat">
+    </div>
 
-    <img class="cat cat6"
-    src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400"
-    alt="">
+    <div class="cat cat6">
+        <img src="https://cataas.com/cat/says/LET%20ME%20SLEEP?fontSize=30&fontColor=white" alt="Sleepy cat">
+    </div>
 
-    <img class="cat cat7"
-    src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400"
-    alt="">
+    <div class="cat cat7">
+        <img src="https://cataas.com/cat/says/HEHEHE?fontSize=40&fontColor=white" alt="Silly cat">
+    </div>
 </div>
 
-<!-- NAVIGATION -->
 
-<nav>
-    <div class="logo">meow<span>.gg</span></div>
+<div class="browser">
+    <div class="tab-bar" id="tabBar"></div>
 
-    <div class="nav-links">
-        <a href="#" class="active">Home</a>
-        <a href="#games">Games</a>
-        <a href="#ai">AI</a>
-    </div>
-</nav>
+    <nav>
+        <div class="logo" onclick="showPage('home')">
+            meow<span>.gg</span>
+        </div>
 
-<!-- HOME PAGE -->
+        <div class="nav-links">
+            <button onclick="showPage('home')" id="nav-home">Home</button>
+            <button onclick="showPage('search')" id="nav-search">Search</button>
+            <button onclick="showPage('games')" id="nav-games">Games</button>
+            <button onclick="showPage('ai')" id="nav-ai">AI</button>
+        </div>
+    </nav>
 
-<main>
-    <h1 class="welcome">Welcome to meow.gg<span>.</span></h1>
+    <main class="page-content" id="pageContent">
+        <section class="home-page">
+            <h1 class="welcome">meow.gg</h1>
+            <p class="subtitle">
+                A little corner of the internet. Powered by cats.
+            </p>
 
-    <p class="subtitle">
-        Your little corner of the internet.
-    </p>
+            <div class="search-container">
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        id="homeSearch"
+                        type="text"
+                        placeholder="Search the web or enter a website..."
+                        onkeydown="if(event.key==='Enter') performSearch('homeSearch')"
+                    >
+                    <button class="search-button"
+                        onclick="performSearch('homeSearch')">
+                        Search
+                    </button>
+                </div>
+                <p class="hint">
+                    Search with DuckDuckGo or enter a website address.
+                </p>
+            </div>
 
-    <div class="search-container">
+            <div class="related-list">
+                <button onclick="showPage('games')">🎮 Meowblox</button>
+                <button onclick="showPage('search')">🔎 Search</button>
+                <button onclick="showPage('ai')">🤖 Meow AI</button>
+            </div>
+        </section>
+    </main>
 
-        <form class="search-box" id="searchForm">
-
-            <span class="search-icon">⌕</span>
-
-            <input
-                id="searchInput"
-                type="text"
-                placeholder="Search the internet or enter a URL..."
-                autocomplete="off"
-                required
-            >
-
-            <button class="search-button" type="submit">
-                Search
-            </button>
-
-        </form>
-
-        <p class="hint">
-            Search powered by DuckDuckGo
-        </p>
-
-    </div>
-</main>
-
-<!-- FUTURE PAGES -->
-
-<section class="future" id="games">
-    <h2>Games 🎮</h2>
-    <p>Something fun is coming soon.</p>
-</section>
-
-<section class="future" id="ai">
-    <h2>Meow AI 🐱</h2>
-    <p>Your AI assistant is coming soon.</p>
-</section>
-
-<footer>
-    © 2026 meow.gg — Made with 🐱
-</footer>
-
-<!-- SEARCH SYSTEM -->
+    <footer>
+        meow.gg — made for curious cats 🐾
+    </footer>
+</div>
 
 <script>
-const searchForm = document.getElementById("searchForm");
-const searchInput = document.getElementById("searchInput");
+let tabs = [];
+let activeTabId = 1;
+let nextTabId = 2;
 
-searchForm.addEventListener("submit", function(event) {
-    event.preventDefault();
+function createTab(page = "home", title = "New Tab", url = "") {
+    const tab = {
+        id: nextTabId++,
+        page,
+        title,
+        url
+    };
 
-    let query = searchInput.value.trim();
+    tabs.push(tab);
+    activeTabId = tab.id;
+    renderTabs();
+    renderPage();
+}
 
+function getActiveTab() {
+    return tabs.find(tab => tab.id === activeTabId);
+}
+
+function closeTab(id, event) {
+    if (event) event.stopPropagation();
+
+    if (tabs.length === 1) {
+        tabs[0].page = "home";
+        tabs[0].title = "Home";
+        tabs[0].url = "";
+        renderTabs();
+        renderPage();
+        return;
+    }
+
+    const index = tabs.findIndex(tab => tab.id === id);
+    tabs = tabs.filter(tab => tab.id !== id);
+
+    if (activeTabId === id) {
+        activeTabId = tabs[Math.max(0, index - 1)].id;
+    }
+
+    renderTabs();
+    renderPage();
+}
+
+function switchTab(id) {
+    activeTabId = id;
+    renderTabs();
+    renderPage();
+}
+
+function renderTabs() {
+    const bar = document.getElementById("tabBar");
+    bar.innerHTML = "";
+
+    tabs.forEach(tab => {
+        const button = document.createElement("div");
+        button.className = "tab" +
+            (tab.id === activeTabId ? " active" : "");
+
+        button.onclick = () => switchTab(tab.id);
+
+        const title = document.createElement("span");
+        title.className = "tab-title";
+        title.textContent = tab.title;
+
+        const close = document.createElement("button");
+        close.className = "close-tab";
+        close.textContent = "×";
+        close.onclick = event => closeTab(tab.id, event);
+
+        button.appendChild(title);
+        button.appendChild(close);
+        bar.appendChild(button);
+    });
+
+    const add = document.createElement("button");
+    add.className = "new-tab";
+    add.textContent = "+";
+    add.title = "New tab";
+    add.onclick = () => createTab();
+
+    bar.appendChild(add);
+}
+
+function showPage(page) {
+    const tab = getActiveTab();
+    if (!tab) return;
+
+    tab.page = page;
+    tab.url = "";
+
+    const names = {
+        home: "Home",
+        search: "Search",
+        games: "Meowblox",
+        ai: "Meow AI"
+    };
+
+    tab.title = names[page] || "New Tab";
+    renderTabs();
+    renderPage();
+}
+
+function renderPage() {
+    const tab = getActiveTab();
+    const content = document.getElementById("pageContent");
+
+    if (!tab || !content) return;
+
+    document.querySelectorAll(".nav-links button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    const nav = document.getElementById("nav-" + tab.page);
+    if (nav) nav.classList.add("active");
+
+    if (tab.page === "home") renderHome();
+    else if (tab.page === "search") renderSearch();
+    else if (tab.page === "games") renderGames();
+    else if (tab.page === "ai") renderAI();
+    else if (tab.page === "website") renderWebsite();
+}
+
+function renderHome() {
+    document.getElementById("pageContent").innerHTML = `
+        <section class="home-page">
+            <h1 class="welcome">meow.gg</h1>
+            <p class="subtitle">
+                A little corner of the internet. Powered by cats.
+            </p>
+
+            <div class="search-container">
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        id="homeSearch"
+                        type="text"
+                        placeholder="Search the web or enter a website..."
+                        onkeydown="if(event.key==='Enter') performSearch('homeSearch')"
+                    >
+                    <button class="search-button"
+                        onclick="performSearch('homeSearch')">
+                        Search
+                    </button>
+                </div>
+                <p class="hint">
+                    Search with DuckDuckGo or enter a website address.
+                </p>
+            </div>
+
+            <div class="related-list">
+                <button onclick="showPage('games')">🎮 Meowblox</button>
+                <button onclick="showPage('search')">🔎 Search</button>
+                <button onclick="showPage('ai')">🤖 Meow AI</button>
+            </div>
+        </section>
+    `;
+}
+
+function renderSearch() {
+    document.getElementById("pageContent").innerHTML = `
+        <section class="content-page">
+            <h1 class="page-title">Search the web 🔎</h1>
+            <p class="page-description">
+                Find websites, videos, answers and more.
+            </p>
+
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                    id="searchInput"
+                    placeholder="What are you looking for?"
+                    onkeydown="if(event.key==='Enter') performSearch('searchInput')"
+                >
+                <button class="search-button"
+                    onclick="performSearch('searchInput')">
+                    Search
+                </button>
+            </div>
+
+            <div id="searchResults" class="status"></div>
+        </section>
+    `;
+}
+
+function isWebsiteAddress(text) {
+    const value = text.trim();
+
+    return /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([/?#].*)?$/i.test(value);
+}
+
+function normalizeWebsite(text) {
+    let url = text.trim();
+
+    if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+    }
+
+    return url;
+}
+
+function openWebsite(url, title) {
+    const tab = getActiveTab();
+    if (!tab) return;
+
+    tab.page = "website";
+    tab.url = normalizeWebsite(url);
+    tab.title = title || new URL(tab.url).hostname;
+
+    renderTabs();
+    renderPage();
+}
+
+async function performSearch(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const query = input.value.trim();
     if (!query) return;
 
-    // Detect a website address
-    const looksLikeURL =
-        /^(https?:\/\/|www\.)/i.test(query) ||
-        /^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$/i.test(query);
+    if (isWebsiteAddress(query)) {
+        openWebsite(normalizeWebsite(query));
+        return;
+    }
 
-    if (looksLikeURL) {
-        let address = query;
+    const tab = getActiveTab();
+    tab.page = "search";
+    tab.title = "Search: " + query;
+    tab.url = "";
 
-        if (!/^https?:\/\//i.test(address)) {
-            address = "https://" + address;
+    renderTabs();
+    renderPage();
+
+    const results = document.getElementById("searchResults");
+
+    if (results) {
+        results.innerHTML = "Searching DuckDuckGo...";
+    }
+
+    try {
+        const response = await fetch(
+            "https://api.duckduckgo.com/?q=" +
+            encodeURIComponent(query) +
+            "&format=json&no_html=1&skip_disambig=1"
+        );
+
+        const data = await response.json();
+
+        if (!results || !results.isConnected) return;
+
+        results.innerHTML = "";
+
+        if (data.AbstractText) {
+            const card = document.createElement("div");
+            card.className = "result-card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = data.Heading || query;
+
+            const description = document.createElement("p");
+            description.textContent = data.AbstractText;
+
+            card.appendChild(heading);
+            card.appendChild(description);
+
+            if (data.AbstractURL) {
+                const link = document.createElement("a");
+                link.className = "result-link";
+                link.href = data.AbstractURL;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Visit website";
+                card.appendChild(link);
+            }
+
+            results.appendChild(card);
         }
 
-        try {
-            const url = new URL(address);
+        if (data.RelatedTopics && data.RelatedTopics.length > 0) {
+            const heading = document.createElement("h2");
+            heading.textContent = "Related results";
+            heading.style.marginTop = "25px";
+            results.appendChild(heading);
 
-            if (url.protocol === "http:" ||
-                url.protocol === "https:") {
-                window.location.href = url.href;
-                return;
-            }
-        } catch (error) {
-            // If it isn't a valid URL, search it instead.
+            data.RelatedTopics.slice(0, 8).forEach(item => {
+                if (!item.Text || !item.FirstURL) return;
+
+                const card = document.createElement("div");
+                card.className = "result-card";
+
+                const description = document.createElement("p");
+                description.textContent = item.Text;
+
+                const link = document.createElement("a");
+                link.className = "result-link";
+                link.href = item.FirstURL;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Open result";
+
+                card.appendChild(description);
+                card.appendChild(link);
+                results.appendChild(card);
+            });
+        }
+
+        const webSearch = document.createElement("div");
+        webSearch.className = "result-card";
+
+        const webHeading = document.createElement("h2");
+        webHeading.textContent = "More web results";
+
+        const webDescription = document.createElement("p");
+        webDescription.textContent =
+            "DuckDuckGo has more results available on its search page.";
+
+        const webLink = document.createElement("a");
+        webLink.className = "result-link";
+        webLink.href =
+            "https://duckduckgo.com/?q=" + encodeURIComponent(query);
+        webLink.target = "_blank";
+        webLink.rel = "noopener noreferrer";
+        webLink.textContent = "See all search results";
+
+        webSearch.appendChild(webHeading);
+        webSearch.appendChild(webDescription);
+        webSearch.appendChild(webLink);
+        results.appendChild(webSearch);
+
+    } catch (error) {
+        if (results && results.isConnected) {
+            results.innerHTML = `
+                <p class="status error">
+                    Search could not load. Check your internet connection
+                    or use the full DuckDuckGo search page.
+                </p>
+            `;
+        }
+    }
+}
+
+/* =========================================
+   INTERNAL WEBSITE VIEWER
+========================================= */
+let websiteHistory = [];
+let websiteHistoryIndex = -1;
+
+function renderWebsite() {
+    const tab = getActiveTab();
+    if (!tab || !tab.url) return;
+
+    const url = tab.url;
+
+    document.getElementById("pageContent").innerHTML = `
+        <section class="content-page" style="max-width:1400px;">
+            <h1 class="page-title">🌐 Website</h1>
+
+            <div class="address-bar">
+                <button onclick="goBack()" title="Go back">←</button>
+                <button onclick="goForward()" title="Go forward">→</button>
+                <button onclick="reloadWebsite()" title="Reload">⟳</button>
+
+                <input
+                    id="websiteAddress"
+                    value="${escapeHTML(url)}"
+                    placeholder="Enter a website address"
+                    onkeydown="if(event.key==='Enter') navigateWebsite()"
+                >
+
+                <button onclick="navigateWebsite()">Go</button>
+                <button onclick="openOutside()">Outside ↗</button>
+            </div>
+
+            <iframe
+                class="website-frame"
+                id="websiteFrame"
+                src="${escapeHTML(url)}"
+                title="Website viewer"
+                sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+
+            <p class="website-note">
+                Some websites block being displayed inside other websites.
+                If a page does not load, use the Outside button to open it
+                in a normal browser tab.
+            </p>
+        </section>
+    `;
+
+    if (
+        websiteHistory.length === 0 ||
+        websiteHistory[websiteHistoryIndex] !== url
+    ) {
+        websiteHistory = [url];
+        websiteHistoryIndex = 0;
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function navigateWebsite() {
+    const input = document.getElementById("websiteAddress");
+    if (!input) return;
+
+    const url = normalizeWebsite(input.value);
+
+    try {
+        new URL(url);
+    } catch {
+        alert("That website address is not valid.");
+        return;
+    }
+
+    const tab = getActiveTab();
+    if (!tab) return;
+
+    tab.url = url;
+    tab.title = new URL(url).hostname;
+    tab.page = "website";
+
+    websiteHistory = websiteHistory.slice(0, websiteHistoryIndex + 1);
+    websiteHistory.push(url);
+    websiteHistoryIndex++;
+
+    renderTabs();
+    renderWebsite();
+}
+
+function goBack() {
+    if (websiteHistoryIndex <= 0) return;
+
+    websiteHistoryIndex--;
+    loadHistoryPage();
+}
+
+function goForward() {
+    if (websiteHistoryIndex >= websiteHistory.length - 1) return;
+
+    websiteHistoryIndex++;
+    loadHistoryPage();
+}
+
+function loadHistoryPage() {
+    const url = websiteHistory[websiteHistoryIndex];
+    const tab = getActiveTab();
+
+    if (!tab || !url) return;
+
+    tab.url = url;
+    tab.title = new URL(url).hostname;
+
+    renderTabs();
+    renderWebsite();
+}
+
+function reloadWebsite() {
+    const frame = document.getElementById("websiteFrame");
+
+    if (frame) {
+        frame.src = frame.src;
+    }
+}
+
+function openOutside() {
+    const tab = getActiveTab();
+
+    if (tab && tab.url) {
+        window.open(tab.url, "_blank", "noopener,noreferrer");
+    }
+}
+
+/* =========================================
+   MEOWBLOX GAME LIBRARY
+========================================= */
+
+function renderGames() {
+    document.getElementById("pageContent").innerHTML = `
+        <section class="content-page">
+            <h1 class="page-title">🎮 Meowblox</h1>
+
+            <p class="page-description">
+                Discover games, collect rewards and have fun!
+            </p>
+
+            <div class="panel">
+                <h2>Welcome to Meowblox!</h2>
+                <p>
+                    Meowblox is the gaming corner of meow.gg.
+                    Play original games right here without needing
+                    to install anything.
+                </p>
+            </div>
+
+            <div class="game-library">
+                <div class="game-card" onclick="startFlappyCat()">
+                    <div class="game-icon">🐱</div>
+                    <h2>Flappy Cat</h2>
+                    <p>
+                        Help your cat fly through the pipes!
+                        Collect fish, earn points and unlock upgrades.
+                    </p>
+                    <button onclick="event.stopPropagation(); startFlappyCat()">
+                        Play now
+                    </button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🔎</div>
+                    <h2>Murder Mystery Meow 2</h2>
+                    <p>
+                        A mystery game where players have
+                        different roles and try to solve the round.
+                    </p>
+                    <button onclick="alert('Coming soon!')">
+                        Coming soon
+                    </button>
+                </div>
+            </div>
+
+            <div id="gameArea"></div>
+        </section>
+    `;
+}
+
+function startFlappyCat() {
+    const area = document.getElementById("gameArea");
+    if (!area) return;
+
+    if (flappy.animation) {
+        cancelAnimationFrame(flappy.animation);
+        flappy.animation = null;
+    }
+
+    flappy.running = false;
+
+    area.innerHTML = `
+        <div class="game-screen">
+            <h2>🐱 Flappy Cat</h2>
+
+            <div class="game-stats">
+                <span>Score: <b id="flappyScore">0</b></span>
+                <span>Fish: <b id="flappyFish">0</b></span>
+                <span>Best: <b id="flappyBest">0</b></span>
+            </div>
+
+            <canvas id="flappyCanvas"
+                width="600" height="400"></canvas>
+
+            <div class="game-controls">
+                <button onclick="startFlappyRound()">Start game</button>
+                <button onclick="flappyJump()">Jump</button>
+                <button onclick="showFlappyUpgrades()">Upgrades</button>
+                <button onclick="showFlappyRebirth()">Rebirth</button>
+                <button onclick="showFlappySlots()">Save slots</button>
+                <button onclick="showFlappyLeaderboard()">🏆 Leaderboard</button>
+            </div>
+
+            <div id="flappyExtra"></div>
+
+            <p class="website-note">
+                Press SPACE, click the game, or tap Jump to fly.
+            </p>
+        </div>
+    `;
+
+    loadFlappyCat();
+}
+
+let flappy = {
+    canvas: null,
+    ctx: null,
+    running: false,
+    animation: null,
+    score: 0,
+    fish: 0,
+    best: 0,
+    lives: 3,
+    maxLives: 3,
+    gap: 150,
+    gapLevel: 0,
+    livesLevel: 0,
+    catY: 190,
+    velocity: 0,
+    pipes: [],
+    fishItems: [],
+    frame: 0,
+    started: false,
+    rebirths: 0
+};
+
+/* =========================================
+   FLAPPY CAT SAVE DATA
+========================================= */
+
+let currentFlappySlot = 1;
+
+function getFlappySlotKey(slot) {
+    return "meowFlappySlot" + slot;
+}
+
+function getDefaultFlappySave() {
+    return {
+        fish: 0,
+        best: 0,
+        livesLevel: 0,
+        gapLevel: 0,
+        maxLives: 3,
+        gap: 150,
+        rebirths: 0
+    };
+}
+
+function saveFlappyProgress() {
+    const data = {
+        fish: flappy.fish,
+        best: flappy.best,
+        livesLevel: flappy.livesLevel,
+        gapLevel: flappy.gapLevel,
+        maxLives: flappy.maxLives,
+        gap: flappy.gap,
+        rebirths: flappy.rebirths || 0
+    };
+
+    try {
+        localStorage.setItem(
+            getFlappySlotKey(currentFlappySlot),
+            JSON.stringify(data)
+        );
+    } catch (error) {
+        console.warn("Could not save Flappy Cat progress:", error);
+    }
+}
+
+function loadFlappySlot(slot) {
+    if (slot < 1 || slot > 3) return;
+
+    const saved = localStorage.getItem(getFlappySlotKey(slot));
+    let data = getDefaultFlappySave();
+
+    if (saved) {
+        try {
+            data = {
+                ...data,
+                ...JSON.parse(saved)
+            };
+        } catch {
+            data = getDefaultFlappySave();
         }
     }
 
-    // Normal searches go to DuckDuckGo
-    window.location.href =
-        "https://duckduckgo.com/?q=" +
-        encodeURIComponent(query);
+    currentFlappySlot = slot;
+
+    flappy.fish = Number(data.fish) || 0;
+    flappy.best = Number(data.best) || 0;
+    flappy.livesLevel = Number(data.livesLevel) || 0;
+    flappy.gapLevel = Number(data.gapLevel) || 0;
+    flappy.maxLives = Number(data.maxLives) || 3;
+    flappy.lives = flappy.maxLives;
+    flappy.gap = Number(data.gap) || 150;
+    flappy.rebirths = Number(data.rebirths) || 0;
+
+    updateFlappyStats();
+    showFlappySlots();
+}
+
+function getSlotDescription(slot) {
+    const saved = localStorage.getItem(getFlappySlotKey(slot));
+
+    if (!saved) {
+        return "Empty save slot";
+    }
+
+    try {
+        const data = JSON.parse(saved);
+
+        return `Best: ${data.best || 0} | Fish: ${data.fish || 0} | Rebirths: ${data.rebirths || 0}`;
+    } catch {
+        return "Save data unavailable";
+    }
+}
+
+function showFlappySlots() {
+    const extra = document.getElementById("flappyExtra");
+    if (!extra) return;
+
+    extra.innerHTML = `
+        <h2 style="margin-top:25px;">💾 Your Save Slots</h2>
+
+        <p class="status">
+            Choose a save slot. Each slot has its own progress.
+        </p>
+
+        ${[1, 2, 3].map(slot => `
+            <div class="upgrade-card">
+                <h3>Save Slot ${slot}</h3>
+                <p>${getSlotDescription(slot)}</p>
+                <button onclick="loadFlappySlot(${slot})">
+                    Load Slot ${slot}
+                </button>
+                ${currentFlappySlot === slot ? "<b> — Current slot</b>" : ""}
+            </div>
+        `).join("")}
+
+        <p class="status">
+            Currently using Slot ${currentFlappySlot}.
+        </p>
+    `;
+}
+
+function loadFlappyCat() {
+    flappy.canvas = document.getElementById("flappyCanvas");
+
+    if (!flappy.canvas) return;
+
+    flappy.ctx = flappy.canvas.getContext("2d");
+
+    const saved = localStorage.getItem(
+        getFlappySlotKey(currentFlappySlot)
+    );
+
+    let data = getDefaultFlappySave();
+
+    if (saved) {
+        try {
+            data = {
+                ...data,
+                ...JSON.parse(saved)
+            };
+        } catch {
+            data = getDefaultFlappySave();
+        }
+    }
+
+    flappy.fish = Number(data.fish) || 0;
+    flappy.best = Number(data.best) || 0;
+    flappy.livesLevel = Number(data.livesLevel) || 0;
+    flappy.gapLevel = Number(data.gapLevel) || 0;
+    flappy.maxLives = Number(data.maxLives) || 3;
+    flappy.lives = flappy.maxLives;
+    flappy.gap = Number(data.gap) || 150;
+    flappy.rebirths = Number(data.rebirths) || 0;
+
+    flappy.score = 0;
+    flappy.catY = 190;
+    flappy.velocity = 0;
+    flappy.pipes = [];
+    flappy.fishItems = [];
+    flappy.frame = 0;
+    flappy.started = false;
+
+    updateFlappyStats();
+    drawFlappyStartScreen();
+}
+
+/* =========================================
+   FLAPPY CAT DISPLAY AND GAME LOOP
+========================================= */
+
+function updateFlappyStats() {
+    const score = document.getElementById("flappyScore");
+    const fish = document.getElementById("flappyFish");
+    const best = document.getElementById("flappyBest");
+
+    if (score) score.textContent = flappy.score;
+    if (fish) fish.textContent = flappy.fish;
+    if (best) best.textContent = flappy.best;
+}
+
+function drawFlappyStartScreen() {
+    const ctx = flappy.ctx;
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, 600, 400);
+
+    ctx.fillStyle = "#87ceeb";
+    ctx.fillRect(0, 0, 600, 400);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 32px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("🐱 Flappy Cat", 300, 150);
+
+    ctx.font = "18px Arial";
+    ctx.fillText("Press Start Game to play!", 300, 200);
+
+    ctx.font = "15px Arial";
+    ctx.fillText("Collect fish and avoid the pipes!", 300, 235);
+}
+
+function startFlappyRound() {
+    if (flappy.running) return;
+
+    if (flappy.animation) {
+        cancelAnimationFrame(flappy.animation);
+        flappy.animation = null;
+    }
+
+    flappy.score = 0;
+    flappy.lives = flappy.maxLives;
+    flappy.catY = 190;
+    flappy.velocity = 0;
+    flappy.pipes = [];
+    flappy.fishItems = [];
+    flappy.frame = 0;
+    flappy.started = true;
+    flappy.running = true;
+
+    flappy.pipes.push({
+        x: 650,
+        gapY: 200,
+        scored: false
+    });
+
+    updateFlappyStats();
+    flappyGameLoop();
+}
+
+function flappyJump() {
+    if (!flappy.running) return;
+
+    flappy.velocity = -6.5;
+}
+
+function flappyGameLoop() {
+    if (!flappy.running) return;
+
+    flappy.frame++;
+
+    flappy.velocity += 0.32;
+    flappy.catY += flappy.velocity;
+
+    /* Ceiling: lose a life, then continue from the middle. */
+    if (flappy.catY < 0) {
+        flappyLoseLife();
+        return;
+    }
+
+    /* Ground: end the round. Do not bounce/reset in midair. */
+    if (flappy.catY + 30 >= 400) {
+        flappyLoseLife();
+        return;
+    }
+
+    if (flappy.frame % 100 === 0) {
+        flappy.pipes.push({
+            x: 650,
+            gapY: 100 + Math.random() * 200,
+            scored: false
+        });
+    }
+
+    if (flappy.frame % 170 === 0) {
+        flappy.fishItems.push({
+            x: 650,
+            y: 60 + Math.random() * 280,
+            collected: false
+        });
+    }
+
+    for (const pipe of flappy.pipes) {
+        pipe.x -= 3;
+
+        const gapTop = pipe.gapY - flappy.gap / 2;
+        const gapBottom = pipe.gapY + flappy.gap / 2;
+
+        const catLeft = 90;
+        const catRight = 130;
+        const catTop = flappy.catY;
+        const catBottom = flappy.catY + 30;
+
+        if (
+            catRight > pipe.x &&
+            catLeft < pipe.x + 65 &&
+            (catTop < gapTop || catBottom > gapBottom)
+        ) {
+            flappyLoseLife();
+            return;
+        }
+
+        if (!pipe.scored && pipe.x + 65 < catLeft) {
+            pipe.scored = true;
+            flappy.score++;
+
+            if (flappy.score > flappy.best) {
+                flappy.best = flappy.score;
+                saveFlappyProgress();
+            }
+
+            updateFlappyStats();
+        }
+    }
+
+    if (!flappy.running) return;
+
+    for (const item of flappy.fishItems) {
+        item.x -= 3;
+
+        if (
+            !item.collected &&
+            item.x > 75 &&
+            item.x < 145 &&
+            item.y > flappy.catY - 20 &&
+            item.y < flappy.catY + 50
+        ) {
+            item.collected = true;
+            flappy.fish++;
+            updateFlappyStats();
+            saveFlappyProgress();
+        }
+    }
+
+    flappy.pipes = flappy.pipes.filter(pipe => pipe.x > -100);
+
+    flappy.fishItems = flappy.fishItems.filter(
+        item => item.x > -50 && !item.collected
+    );
+
+    drawFlappyGame();
+
+    flappy.animation = requestAnimationFrame(flappyGameLoop);
+}
+
+function drawFlappyGame() {
+    const ctx = flappy.ctx;
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, 600, 400);
+
+    ctx.fillStyle = "#87ceeb";
+    ctx.fillRect(0, 0, 600, 400);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(120, 60, 25, 0, Math.PI * 2);
+    ctx.arc(145, 60, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    flappy.pipes.forEach(pipe => {
+        const top = pipe.gapY - flappy.gap / 2;
+        const bottom = pipe.gapY + flappy.gap / 2;
+
+        ctx.fillStyle = "#228b22";
+        ctx.fillRect(pipe.x, 0, 65, top);
+        ctx.fillRect(pipe.x, bottom, 65, 400 - bottom);
+
+        ctx.fillStyle = "#145c14";
+        ctx.fillRect(pipe.x - 5, top - 15, 75, 15);
+        ctx.fillRect(pipe.x - 5, bottom, 75, 15);
+    });
+
+    flappy.fishItems.forEach(item => {
+        ctx.font = "25px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("🐟", item.x, item.y);
+    });
+
+    ctx.font = "32px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("🐱", 90, flappy.catY + 28);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText("Score: " + flappy.score, 15, 30);
+
+    ctx.font = "16px Arial";
+    ctx.fillText("Lives: " + flappy.lives, 15, 55);
+}
+
+function flappyLoseLife() {
+    if (!flappy.running) return;
+
+    flappy.lives--;
+
+    if (flappy.lives <= 0) {
+        endFlappyRound();
+        return;
+    }
+
+    // Reset the cat.
+    flappy.catY = 190;
+    flappy.velocity = 0;
+
+    // Remove all pipes and fish for a fresh start.
+    flappy.pipes = [];
+    flappy.fishItems = [];
+    flappy.frame = 0;
+
+    // Update the screen.
+    drawFlappyGame();
+    updateFlappyStats();
+
+    // Restart the animation loop.
+    if (flappy.animation) {
+        cancelAnimationFrame(flappy.animation);
+    }
+
+    flappy.animation = requestAnimationFrame(flappyGameLoop);
+}
+
+/* =========================================
+   FLAPPY CAT ROUND END
+========================================= */
+
+function endFlappyRound() {
+    if (!flappy.running) return;
+
+    flappy.running = false;
+    flappy.started = false;
+
+    if (flappy.animation) {
+        cancelAnimationFrame(flappy.animation);
+        flappy.animation = null;
+    }
+
+    /* Reset the cat's position for the next round. */
+    flappy.catY = 190;
+    flappy.velocity = 0;
+
+    saveFlappyProgress();
+    updateFlappyStats();
+
+    const ctx = flappy.ctx;
+    if (!ctx) return;
+
+    ctx.fillStyle = "rgba(0,0,0,0.68)";
+    ctx.fillRect(0, 0, 600, 400);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "bold 34px Arial";
+    ctx.fillText("Game Over!", 300, 165);
+
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + flappy.score, 300, 210);
+
+    ctx.font = "17px Arial";
+    ctx.fillText("Fish collected: " + flappy.fish, 300, 245);
+
+    ctx.font = "15px Arial";
+    ctx.fillText("Press Start Game to try again!", 300, 290);
+}
+
+/* Keyboard and mouse controls. */
+document.addEventListener("keydown", function(event) {
+    if (
+        event.code === "Space" &&
+        flappy.running &&
+        getActiveTab()?.page === "games"
+    ) {
+        event.preventDefault();
+        flappyJump();
+    }
+});
+
+document.addEventListener("click", function(event) {
+    if (
+        flappy.running &&
+        flappy.canvas &&
+        event.target === flappy.canvas
+    ) {
+        flappyJump();
+    }
+});
+
+/* Save progress when the player closes the page. */
+window.addEventListener("beforeunload", saveFlappyProgress);
+</script>
+<script>
+/* =========================================
+   FLAPPY CAT MENU
+========================================= */
+
+function addFlappyMenuButtons() {
+    const controls = document.querySelector(
+        "#gameArea .game-controls"
+    );
+
+    if (!controls) return;
+
+    const menus = [
+        {
+            id: "flappyUpgradeButton",
+            label: "🐟 Upgrades",
+            action: showFlappyUpgrades
+        },
+        {
+            id: "flappyRebirthButton",
+            label: "✨ Rebirth",
+            action: showFlappyRebirth
+        },
+        {
+            id: "flappySlotsButton",
+            label: "💾 Save slots",
+            action: showFlappySlots
+        },
+        {
+            id: "flappyLeaderboardButton",
+            label: "🏆 Leaderboard",
+            action: showFlappyLeaderboard
+        }
+    ];
+
+    menus.forEach(menu => {
+        if (document.getElementById(menu.id)) return;
+
+        const button = document.createElement("button");
+        button.id = menu.id;
+        button.textContent = menu.label;
+        button.onclick = menu.action;
+
+        controls.appendChild(button);
+    });
+}
+
+function showFlappyMenu() {
+    showFlappyUpgrades();
+}
+
+/* =========================================
+   FLAPPY CAT UPGRADES
+========================================= */
+function getUpgradeLimit(type) {
+    const rebirths = flappy.rebirths || 0;
+
+    if (type === "lives") return 6 + rebirths;
+    if (type === "gap") return 5 + rebirths;
+
+    return 0;
+}
+function showFlappyUpgrades() {
+    const extra = document.getElementById("flappyExtra");
+    if (!extra) return;
+
+    const livesCost = 20 + flappy.livesLevel * 20;
+    const gapCost = 25 + flappy.gapLevel * 25;
+
+    const livesLimit = getUpgradeLimit("lives");
+    const gapLimit = getUpgradeLimit("gap");
+
+    extra.innerHTML = `
+        <h2 style="margin-top:25px;">🐟 Cat Upgrades</h2>
+
+        <div class="upgrade-card">
+            <h3>❤️ Extra Lives</h3>
+            <p>Current maximum: ${flappy.maxLives}</p>
+            <p>Upgrade level: ${flappy.livesLevel}/${livesLimit}</p>
+            <p>Cost: ${livesCost} fish</p>
+
+            <button
+                onclick="buyFlappyUpgrade('lives')"
+                ${flappy.livesLevel >= livesLimit ? "disabled" : ""}
+            >
+                ${flappy.livesLevel >= livesLimit ? "Max level" : "Buy extra life"}
+            </button>
+        </div>
+
+        <div class="upgrade-card">
+            <h3>🟢 Wider Pipe Gaps</h3>
+            <p>Current gap size: ${flappy.gap}</p>
+            <p>Upgrade level: ${flappy.gapLevel}/${gapLimit}</p>
+            <p>Cost: ${gapCost} fish</p>
+
+            <button
+                onclick="buyFlappyUpgrade('gap')"
+                ${flappy.gapLevel >= gapLimit ? "disabled" : ""}
+            >
+                ${flappy.gapLevel >= gapLimit ? "Max level" : "Make pipes easier"}
+            </button>
+        </div>
+
+        <p class="status">
+            You have ${flappy.fish} fish available.
+        </p>
+    `;
+}
+
+function buyFlappyUpgrade(type) {
+    if (type === "lives") {
+        const cost = 20 + flappy.livesLevel * 20;
+
+        if (flappy.livesLevel >= getUpgradeLimit("lives")) {
+            alert("You've reached your current lives upgrade limit!");
+            return;
+        }
+
+        if (flappy.fish < cost) {
+            alert("You need more fish!");
+            return;
+        }
+
+        flappy.fish -= cost;
+        flappy.livesLevel++;
+        flappy.maxLives++;
+    }
+
+    if (type === "gap") {
+        const cost = 25 + flappy.gapLevel * 25;
+
+        if (flappy.gapLevel >= getUpgradeLimit("gap")) {
+            alert("You've reached your current pipe upgrade limit!");
+            return;
+        }
+
+        if (flappy.fish < cost) {
+            alert("You need more fish!");
+            return;
+        }
+
+        flappy.fish -= cost;
+        flappy.gapLevel++;
+        flappy.gap = Math.min(230, flappy.gap + 10);
+    }
+
+    saveFlappyProgress();
+    updateFlappyStats();
+    showFlappyUpgrades();
+}
+
+/* =========================================
+   FLAPPY CAT REBIRTHS
+========================================= */
+
+function getRebirthCost() {
+    return 100 + (flappy.rebirths * 50);
+}
+
+function canRebirth() {
+    return (
+        flappy.livesLevel >= getUpgradeLimit("lives") &&
+        flappy.gapLevel >= getUpgradeLimit("gap")
+    );
+}
+
+function showFlappyRebirth() {
+    const extra = document.getElementById("flappyExtra");
+    if (!extra) return;
+
+    const cost = getRebirthCost();
+    const ready = canRebirth();
+
+    extra.innerHTML = `
+        <h2 style="margin-top:25px;">✨ Cat Rebirths</h2>
+
+        <div class="upgrade-card">
+            <h3>Current rebirths: ${flappy.rebirths || 0}</h3>
+
+            <p>Next rebirth cost: ${cost} fish</p>
+
+            <p>
+                Lives upgrade level:
+                ${flappy.livesLevel}/${getUpgradeLimit("lives")}
+            </p>
+
+            <p>
+                Pipe upgrade level:
+                ${flappy.gapLevel}/${getUpgradeLimit("gap")}
+            </p>
+
+            <p style="margin-top:12px;">
+                Rebirth resets your normal upgrades but increases
+                their maximum levels.
+            </p>
+
+            <button
+                onclick="performFlappyRebirth()"
+                ${ready && flappy.fish >= cost ? "" : "disabled"}
+            >
+                Rebirth!
+            </button>
+
+            <p class="status">
+                ${
+                    ready
+                    ? "You have reached both upgrade limits!"
+                    : "Max out both upgrade types to unlock rebirth."
+                }
+            </p>
+        </div>
+    `;
+}
+
+function performFlappyRebirth() {
+    const cost = getRebirthCost();
+
+    if (!canRebirth()) {
+        alert("Max out both upgrades before rebirthing!");
+        return;
+    }
+
+    if (flappy.fish < cost) {
+        alert("You need more fish!");
+        return;
+    }
+
+    if (!confirm(
+        "Are you sure you want to rebirth? Your normal upgrades will reset."
+    )) {
+        return;
+    }
+
+    flappy.fish -= cost;
+    flappy.rebirths = (flappy.rebirths || 0) + 1;
+
+    flappy.livesLevel = 0;
+    flappy.gapLevel = 0;
+
+    flappy.maxLives = 3;
+    flappy.lives = 3;
+    flappy.gap = 150;
+
+    saveFlappyProgress();
+    updateFlappyStats();
+    showFlappyRebirth();
+
+    alert(
+        "Rebirth complete! Your upgrade limits have increased!"
+    );
+}
+
+/* =========================================
+   FLAPPY CAT LEADERBOARD
+========================================= */
+
+function showFlappyLeaderboard() {
+    const extra = document.getElementById("flappyExtra");
+    if (!extra) return;
+
+    extra.innerHTML = `
+        <h2 style="margin-top:25px;">🏆 Flappy Cat Leaderboard</h2>
+
+        <div class="upgrade-card">
+            <h3>🌎 Worldwide Leaderboard</h3>
+
+            <p>
+                Compete with Flappy Cat players around the world!
+            </p>
+
+            <p class="status">
+                Worldwide rankings are coming when the online
+                leaderboard server is connected.
+            </p>
+        </div>
+
+        <div class="upgrade-card">
+            <h3>🐱 Your Personal Best</h3>
+
+            <p style="font-size:32px;font-weight:bold;margin:15px 0;">
+                ${flappy.best || 0}
+            </p>
+
+            <p>Your highest score in this save slot.</p>
+        </div>
+
+        <div class="upgrade-card">
+            <h3>📊 Your Statistics</h3>
+
+            <p>Current score: ${flappy.score}</p>
+            <p>Total fish: ${flappy.fish}</p>
+            <p>Rebirths: ${flappy.rebirths || 0}</p>
+            <p>Save slot: ${currentFlappySlot}</p>
+        </div>
+    `;
+}
+
+/* =========================================
+   MEOW AI PAGE
+========================================= */
+
+function renderAI() {
+    document.getElementById("pageContent").innerHTML = `
+        <section class="content-page">
+            <h1 class="page-title">🐱 Meow AI</h1>
+
+            <p class="page-description">
+                Your friendly Meow.gg assistant!
+            </p>
+
+            <div id="meowAIChat" style="
+                background:#202033;
+                border:1px solid #393952;
+                border-radius:14px;
+                padding:18px;
+                min-height:220px;
+                max-height:400px;
+                overflow-y:auto;
+                margin:20px 0;
+                color:white;
+            ">
+                <p><strong>Meow AI:</strong> HEYYYY!! 😸</p>
+                <p>
+                    I'm still being built. My real AI chat features
+                    aren't connected yet!
+                </p>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+                <input
+                    id="meowAIInput"
+                    type="text"
+                    placeholder="Type a message..."
+                    style="
+                        flex:1;
+                        min-width:0;
+                        padding:12px;
+                        border-radius:8px;
+                        border:1px solid #444;
+                        background:#171717;
+                        color:white;
+                    "
+                    onkeydown="if(event.key==='Enter') sendMeowAIMessage()"
+                >
+
+                <button
+                    class="search-button"
+                    onclick="sendMeowAIMessage()"
+                >
+                    Send
+                </button>
+            </div>
+        </section>
+    `;
+}
+
+function sendMeowAIMessage() {
+    const input = document.getElementById("meowAIInput");
+    const chat = document.getElementById("meowAIChat");
+
+    if (!input || !chat || !input.value.trim()) return;
+
+    const userText = input.value.trim();
+
+    const message = document.createElement("p");
+    message.style.marginTop = "12px";
+    message.textContent = "You: " + userText;
+
+    chat.appendChild(message);
+
+    const reply = document.createElement("p");
+    reply.style.marginTop = "12px";
+
+    const bold = document.createElement("strong");
+    bold.textContent = "Meow AI: ";
+
+    reply.appendChild(bold);
+    reply.appendChild(
+        document.createTextNode(
+            "I'm not connected to an AI brain yet, but I'm getting closer! 🐾"
+        )
+    );
+
+    chat.appendChild(reply);
+
+    input.value = "";
+    chat.scrollTop = chat.scrollHeight;
+}
+
+/* =========================================
+   START MEOW.GG
+========================================= */
+
+window.addEventListener("load", function() {
+    console.log("🐱 Meow.gg loaded!");
+
+    if (tabs.length === 0) {
+        createTab("home", "Home");
+    } else {
+        renderTabs();
+        renderPage();
+    }
 });
 </script>
 
