@@ -2699,7 +2699,7 @@ function kcEquipCat(id) {
             return;
         }
 
-        kittyData.equippedCats.push(id);
+kittyData.equippedCats.push(id);
         kcMessage(cat.name + " equipped! Multiplier increased!");
     }
 
@@ -2776,10 +2776,12 @@ function kcBuyYarnUpgrade(type) {
 }
 
 /* ---------- REBIRTH ---------- */
- if (kittyData.cats < 1e9) {
-    kcMessage("You need 1 billion cats to rebirth!");
-    return;
-}
+
+function kcRebirth() {
+    if (kittyData.cats < 1e9) {
+        kcMessage("You need 1 billion cats to rebirth!");
+        return;
+    }
 
     kittyData.cats = 0;
     kittyData.yarn += 1;
@@ -2793,6 +2795,7 @@ function kcBuyYarnUpgrade(type) {
     saveKittyGame();
     kcUpdateUI();
 }
+
 
 /* ---------- RANDOM ITEMS ---------- */
 
