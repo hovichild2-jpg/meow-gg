@@ -1686,10 +1686,14 @@ document.addEventListener("keydown", function(event) {
 
 document.addEventListener("click", function(event) {
     if (
-        flappy.running &&
         flappy.canvas &&
-        event.target === flappy.canvas
+        event.target === flappy.canvas &&
+        getActiveTab()?.page === "games"
     ) {
+        if (!flappy.running) {
+            startFlappyRound();
+        }
+
         flappyJump();
     }
 });
@@ -2106,6 +2110,1485 @@ window.addEventListener("beforeunload", function (event) {
     event.preventDefault();
     event.returnValue = "";
 });
+</script>
+
+<script>
+/* =========================================
+   <script>
+/* =========================================
+   KITTY CLICKER - FIXED VERSION
+   PART 1 OF 3: DATA, STYLE AND UPGRADES
+========================================= */
+
+const kittyStyle = document.createElement("style");
+
+kittyStyle.textContent = `
+.kc {
+    color: #eee;
+    background: #17131d;
+    border: 1px solid #493854;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 20px;
+    font-family: Arial, sans-serif;
+}
+.kc h1, .kc h2, .kc h3 { margin-bottom: 10px; }
+.kc p { color: #c8bdce; line-height: 1.5; }
+.kc-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 15px 0;
+}
+.kc-stat {
+    background: #292130;
+    border: 1px solid #493854;
+    padding: 10px;
+    border-radius: 9px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.kc-stat strong {
+    display: block;
+    font-size: 19px;
+    margin-top: 5px;
+}
+.kc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+.kc-panel {
+    background: #211b29;
+    border: 1px solid #493854;
+    border-radius: 11px;
+    padding: 15px;
+    margin-top: 12px;
+}
+.kc-maxwell-area { text-align: center; }
+.kc-maxwell {
+    width: 190px;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 18px;
+    cursor: pointer;
+    margin: 12px auto;
+    display: block;
+    transition: transform .12s;
+    user-select: none;
+}
+.kc-maxwell:active { transform: scale(.92) rotate(-8deg); }
+.kc-message {
+    min-height: 24px;
+    color: #e9b8ff !important;
+    margin-top: 8px;
+}
+.kc-progress {
+    height: 12px;
+    background: #100d14;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+.kc-progress div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffbb55, #ffe58b);
+    transition: width .2s;
+}
+.kc-buttons, .kc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+.kc button {
+    background: #65427c;
+    color: white;
+    border: 1px solid #9167aa;
+    border-radius: 8px;
+    padding: 9px 13px;
+    cursor: pointer;
+}
+.kc button:hover { background: #80549d; }
+.kc button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.kc-tabs button.active { background: #a15bc2; }
+.kc-shop-item, .kc-cat-item, .kc-inventory-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #2b2333;
+    border: 1px solid #4c3a59;
+    padding: 11px;
+    border-radius: 9px;
+    margin-top: 9px;
+}
+.kc-item-info { flex: 1; min-width: 0; }
+.kc-item-info strong, .kc-item-info small { display: block; }
+.kc-item-info small {
+    color: #c2b5cc;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+.kc-cat-item img {
+    width: 62px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+.kc-rarity { color: #ffd78a !important; }
+.kc-hidden { display: none !important; }
+.kc-upgrade-list { max-height: 650px; overflow-y: auto; padding-right: 4px; }
+.kc-muted { color: #a99caf !important; font-size: 13px; }
+@media(max-width:600px) {
+    .kc { padding: 11px; }
+    .kc-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kc-shop-item, .kc-cat-item, .kc-inventory-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    .kc-maxwell { width: 155px; height: 155px; }
+}
+`;
+
+if (!document.getElementById("kittyClickerStyles")) {
+    kittyStyle.id = "kittyClickerStyles";
+    document.head.appendChild(kittyStyle);
+}
+
+/* ---------- SAVE DATA ---------- */
+
+// New save key: starts fresh from the old test save.
+const KITTY_SAVE_KEY = "meowgg_kitty_clicker_v3";
+
+const kittyDefaultData = {
+    cats: 0,
+    yarn: 0,
+    rebirths: 0,
+
+    clickLevel: 0,
+    autoLevel: 0,
+    catGodLevel: 0,
+    houseLevel: 0,
+    bowlLevel: 0,
+    kibble: 0,
+
+    ownedCats: [],
+    equippedCats: [],
+    purchasedUpgrades: [],
+
+    inventory: [],
+    activeItem: null,
+    nextItemAt: Date.now() + 300000,
+
+    goldenActiveUntil: 0,
+    nextGoldenAt: Date.now() + 600000
+};
+
+let kittyData = loadKittyGame();
+let kittyLoop = null;
+
+function loadKittyGame() {
+    try {
+        const saved = localStorage.getItem(KITTY_SAVE_KEY);
+
+        if (!saved) return structuredClone(kittyDefaultData);
+
+        const parsed = JSON.parse(saved);
+
+        return {
+            ...structuredClone(kittyDefaultData),
+            ...parsed,
+            ownedCats: Array.isArray(parsed.ownedCats) ? parsed.ownedCats : [],
+            equippedCats: Array.isArray(parsed.equippedCats) ? parsed.equippedCats : [],
+            purchasedUpgrades: Array.isArray(parsed.purchasedUpgrades) ? parsed.purchasedUpgrades : [],
+            inventory: Array.isArray(parsed.inventory) ? parsed.inventory : []
+        };
+    } catch (error) {
+        console.warn("Kitty Clicker save could not load:", error);
+        return structuredClone(kittyDefaultData);
+    }
+}
+
+function saveKittyGame() {
+    try {
+        localStorage.setItem(KITTY_SAVE_KEY, JSON.stringify(kittyData));
+    } catch (error) {
+        console.warn("Kitty Clicker save failed:", error);
+    }
+}
+
+/* ---------- NUMBER HELPERS ---------- */
+
+function kcFormat(number) {
+    number = Number(number) || 0;
+
+    if (!Number.isFinite(number)) return "A LOT";
+    if (number < 1000) return Math.floor(number).toLocaleString();
+
+    const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"];
+    let index = -1;
+
+    while (number >= 1000 && index < units.length - 1) {
+        number /= 1000;
+        index++;
+    }
+
+    return number.toFixed(2) + units[index];
+}
+
+function kcSet(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
+function kcMessage(message) {
+    kcSet("kcMessage", message);
+}
+
+function kcAddCats(amount) {
+    amount = Number(amount) || 0;
+    if (amount <= 0) return;
+
+    kittyData.cats += amount;
+}
+
+function kcSpendCats(amount) {
+    amount = Number(amount) || 0;
+
+    if (kittyData.cats < amount) return false;
+
+    kittyData.cats -= amount;
+    return true;
+}
+
+/* ---------- CAT RARITIES ---------- */
+
+const kittyRarities = [
+    { name: "Common", chance: 50, multiplier: 1 },
+    { name: "Uncommon", chance: 25, multiplier: 2 },
+    { name: "Rare", chance: 13, multiplier: 5 },
+    { name: "Epic", chance: 7, multiplier: 12 },
+    { name: "Legendary", chance: 3.5, multiplier: 30 },
+    { name: "Mythic", chance: 1.4, multiplier: 100 },
+    { name: "Kitteh God", chance: 0.1, multiplier: 500 }
+];
+
+const kittyCatNames = [
+    "Sleepy Cat", "Orange Braincell", "Fluffy Menace",
+    "Suspicious Cat", "The Goober", "Fancy Cat",
+    "Keyboard Destroyer", "Tiny Goblin", "Mlem Cat",
+    "Wide-Eyed Cat", "Majestic Floof", "Void Creature",
+    "Funny Cat", "Evil Larry", "Maxwell Jr.",
+    "Sir Purrs-a-Lot", "The Biscuit Maker", "Noodle Cat"
+];
+
+function kcRandomCatImage() {
+    return "https://cataas.com/cat?width=180&height=180&unique=" +
+        Date.now() + Math.random().toString(16).slice(2);
+}
+
+function kcChooseRarity() {
+    let roll = Math.random() * 100;
+
+    for (const rarity of kittyRarities) {
+        roll -= rarity.chance;
+        if (roll <= 0) return rarity;
+    }
+
+    return kittyRarities[0];
+}
+
+/* ---------- 50 CAT UPGRADES ---------- */
+
+
+/* ---------- 50 SPECIAL CAT UPGRADES ---------- */
+
+const kcCatUpgrades = [
+    ["Cardboard Kingdom", "A cardboard box fit for a king.", 1],
+    ["Whisker Wax", "Maximum whisker performance.", 1.5],
+    ["The Great Catnip Stash", "The cats have found the secret stash.", 2],
+    ["Luxury Litter Palace", "The fanciest bathroom in town.", 2.5],
+    ["Maxwell's Fan Club", "Everyone is a Maxwell fan now.", 3],
+    ["Purr Amplifier", "Every purr produces more power.", 3.5],
+    ["The Infinite Laser", "The cats will chase it forever.", 4],
+    ["Royal Fish Buffet", "Unlimited fish for the royal cats.", 5],
+    ["Mega Scratching Tower", "A tower made for scratching.", 6],
+    ["Cat CEO Headquarters", "The cats have taken over business.", 7],
+
+    ["The Golden Paw", "A legendary golden paw.", 8],
+    ["Whisker Power Plant", "Powered entirely by whiskers.", 9],
+    ["The Catnip Cannon", "A very questionable invention.", 10],
+    ["Intergalactic Cat Bed", "Sleep comfortably among the stars.", 12],
+    ["The Purr Machine", "Converts purrs into cat power.", 14],
+    ["Fish Dimension Portal", "An entire dimension of fish.", 16],
+    ["The Great Yarn Factory", "Yarn production has gone wild.", 18],
+    ["Maxwell's Secret Recipe", "Nobody knows what's in it.", 20],
+    ["The Royal Cat Army", "Millions of cats have enlisted.", 22],
+    ["Planet-Sized Cat Bowl", "FINALLY, ENOUGH FOOD!", 25],
+
+    ["Cosmic Catnip", "Catnip from beyond the stars.", 28],
+    ["The Whisker Reactor", "An extremely powerful whisker engine.", 31],
+    ["Cat Tower to Heaven", "The cats have reached the clouds.", 34],
+    ["The Infinite Treat Jar", "It never runs out. Somehow.", 37],
+    ["Meow Machine 2.0", "Now with 200% more meowing.", 40],
+    ["The Cat Dimension", "A universe filled with cats.", 45],
+    ["Golden Fish Generator", "Fresh golden fish every second.", 50],
+    ["The Purrfect Palace", "A palace for every single cat.", 55],
+    ["The Galactic Cat Council", "The council demands more cats.", 60],
+    ["The Ultimate Catnip Garden", "The biggest garden in existence.", 65],
+
+    ["The Moon Scratcher", "The moon is now a scratching post.", 70],
+    ["Maxwell's Space Program", "Maxwell is going to space.", 75],
+    ["The Multiverse Cat Factory", "Cats from countless universes.", 80],
+    ["The Universal Yarn Ball", "A yarn ball bigger than reality.", 90],
+    ["The Cat God Statue", "A monument to feline greatness.", 100],
+    ["Reality-Bending Paws", "The cats can bend reality.", 110],
+    ["The Eternal Fish Market", "Fish for all eternity.", 125],
+    ["The Supernova Catnip", "Catnip with the power of a star.", 140],
+    ["The Infinity Scratching Post", "It stretches across the universe.", 160],
+    ["The Great Cat Prophecy", "The prophecy has arrived.", 180],
+
+    ["The Cosmic Cat Throne", "A throne beyond imagination.", 200],
+    ["The Paw of Destiny", "A very important paw.", 225],
+    ["The Infinite Cat Army", "There is no end to the cats.", 250],
+    ["The Maxwell Dimension", "Everything is Maxwell.", 275],
+    ["The Universal Cat Bowl", "Every cat gets a bowl.", 300],
+    ["The Last Yarn Ball", "It contains unimaginable power.", 325],
+    ["The Cat Singularity", "Every cat is connected.", 350],
+    ["Kitteh God Awakening", "The ultimate cat power awakens.", 400],
+    ["MAXWELL'S FINAL FORM", "MAXWELL HAS ASCENDED.", 450],
+    ["THE CAT APOCALYPSE", "THERE IS NOTHING BUT CATS NOW.", 500]
+];
+
+
+function kcUpgradeCost(index) {
+    return Math.floor(100 * Math.pow(1.75, index));
+}
+
+/* ---------- MULTIPLIER ---------- */
+
+function kcGetMultiplier() {
+    let multiplier = 1;
+
+    multiplier += kittyData.clickLevel * 0.5;
+    multiplier += kittyData.houseLevel * 2;
+    multiplier += kittyData.bowlLevel * 3;
+    multiplier += kittyData.kibble * 0.25;
+
+    multiplier += kittyData.catGodLevel * 5;
+
+    kittyData.equippedCats.forEach(id => {
+        const cat = kittyData.ownedCats.find(item => item.id === id);
+        if (cat) multiplier += Number(cat.multiplier) || 0;
+    });
+
+    kittyData.purchasedUpgrades.forEach(index => {
+        const upgrade = kcCatUpgrades[index];
+        if (upgrade) multiplier += upgrade[2];
+    });
+
+    multiplier *= (1 + kittyData.rebirths * 0.1);
+
+    if (Date.now() < kittyData.goldenActiveUntil) {
+        multiplier *= 5;
+    }
+
+    return Math.max(1, multiplier);
+}
+/* =========================================
+   PART 2 OF 3: GAMEPLAY AND UPGRADES
+========================================= */
+
+/* ---------- BUY CAT UPGRADES ---------- */
+
+function kcBuyCatUpgrade(index) {
+    const upgrade = kcCatUpgrades[index];
+    if (!upgrade) return;
+
+    if (kittyData.purchasedUpgrades.includes(index)) {
+        kcMessage("You already own this upgrade!");
+        return;
+    }
+
+    const cost = kcUpgradeCost(index);
+
+    if (!kcSpendCats(cost)) {
+        kcMessage("Not enough cats! Keep clicking Maxwell!");
+        return;
+    }
+
+    kittyData.purchasedUpgrades.push(index);
+
+    kcMessage("UPGRADE BOUGHT: " + upgrade[0] + "!");
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- CLICK MAXWELL ---------- */
+
+function kcClickMaxwell() {
+    const amount = kcGetMultiplier();
+
+    kcAddCats(amount);
+    kcMessage("MAXWELL HAS BEEN CLICKED! +" + kcFormat(amount) + " cats!");
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- TABS ---------- */
+
+function kcShowTab(tab) {
+    const tabs = ["shop", "inventory", "upgrades"];
+
+    tabs.forEach(name => {
+        const panel = document.getElementById(
+            "kc" + name.charAt(0).toUpperCase() + name.slice(1)
+        );
+
+        const button = document.getElementById(
+            "kc" + name.charAt(0).toUpperCase() +
+            name.slice(1) + "Tab"
+        );
+
+        if (panel) panel.classList.toggle("kc-hidden", name !== tab);
+        if (button) button.classList.toggle("active", name === tab);
+    });
+}
+
+/* ---------- CAT CRATES ---------- */
+
+function kcCrateCost() {
+    return Math.floor(100 * Math.pow(1.5, kittyData.ownedCats.length));
+}
+
+function kcBuyCrate() {
+    const cost = kcCrateCost();
+
+    if (!kcSpendCats(cost)) {
+        kcMessage("Not enough cats! YourLocalCatGuy is waiting...");
+        return;
+    }
+
+    const rarity = kcChooseRarity();
+
+    const cat = {
+        id: Date.now().toString() +
+            Math.random().toString(16).slice(2),
+        name: kittyCatNames[
+            Math.floor(Math.random() * kittyCatNames.length)
+        ],
+        rarity: rarity.name,
+        multiplier: rarity.multiplier,
+        image: kcRandomCatImage()
+    };
+
+    kittyData.ownedCats.push(cat);
+
+    kcMessage(
+        "YOU GOT " + cat.name + "! " +
+        cat.rarity + " — " + cat.multiplier + "x!"
+    );
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- EQUIP CATS ---------- */
+
+function kcEquipCat(id) {
+    const cat = kittyData.ownedCats.find(item => item.id === id);
+    if (!cat) return;
+
+    if (kittyData.equippedCats.includes(id)) {
+        kittyData.equippedCats =
+            kittyData.equippedCats.filter(item => item !== id);
+
+        kcMessage(cat.name + " unequipped!");
+    } else {
+        if (kittyData.equippedCats.length >= 3) {
+            kcMessage("You can only equip 3 cats!");
+            return;
+        }
+
+        kittyData.equippedCats.push(id);
+        kcMessage(cat.name + " equipped! Multiplier increased!");
+    }
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- BASIC SHOP UPGRADES ---------- */
+
+function kcBuyShopUpgrade(type) {
+    const upgrades = {
+        click: {
+            cost: Math.floor(50 * Math.pow(2, kittyData.clickLevel)),
+            level: "clickLevel",
+            message: "Maxwell clicks are stronger!"
+        },
+        auto: {
+            cost: Math.floor(250 * Math.pow(2, kittyData.autoLevel)),
+            level: "autoLevel",
+            message: "You hired another automatic cat!"
+        }
+    };
+
+    const upgrade = upgrades[type];
+    if (!upgrade) return;
+
+    if (!kcSpendCats(upgrade.cost)) {
+        kcMessage("Not enough cats for that upgrade!");
+        return;
+    }
+
+    kittyData[upgrade.level]++;
+
+    kcMessage(upgrade.message);
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- YARN UPGRADES ---------- */
+
+function kcBuyYarnUpgrade(type) {
+    const upgrades = {
+        god: {
+            cost: 5 + kittyData.catGodLevel * 5,
+            level: "catGodLevel",
+            message: "The Cat God has blessed your empire!"
+        },
+        house: {
+            cost: 2 + kittyData.houseLevel * 2,
+            level: "houseLevel",
+            message: "New furniture! The cats approve."
+        },
+        bowl: {
+            cost: 2 + kittyData.bowlLevel * 2,
+            level: "bowlLevel",
+            message: "THE BOWL IS FINALLY FULL!"
+        }
+    };
+
+    const upgrade = upgrades[type];
+    if (!upgrade) return;
+
+    if (kittyData.yarn < upgrade.cost) {
+        kcMessage("You need more Yarn!");
+        return;
+    }
+
+    kittyData.yarn -= upgrade.cost;
+    kittyData[upgrade.level]++;
+
+    kcMessage(upgrade.message);
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- REBIRTH ---------- */
+
+function kcRebirth() {
+    if (kittyData.cats < 1e12) {
+        kcMessage("You need 1 trillion cats to rebirth!");
+        return;
+    }
+
+    kittyData.cats = 0;
+    kittyData.yarn += 1;
+    kittyData.rebirths++;
+
+    kittyData.clickLevel = 0;
+    kittyData.autoLevel = 0;
+
+    kcMessage("REBIRTH! You earned 1 Yarn! 🧶");
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- RANDOM ITEMS ---------- */
+
+const kcItemTypes = [
+    {
+        name: "Cat Toy",
+        description: "A very suspicious toy.",
+        type: "cats",
+        amount: 500
+    },
+    {
+        name: "Catnip",
+        description: "The cats have become powerful.",
+        type: "kibble",
+        amount: 10
+    },
+    {
+        name: "Free Kibble",
+        description: "A delicious bowl of kibble.",
+        type: "kibble",
+        amount: 10
+    },
+    {
+        name: "Golden Fish",
+        description: "A shiny fish worth lots of cats.",
+        type: "cats",
+        amount: 5000
+    }
+];
+
+function kcSpawnItem() {
+    if (kittyData.activeItem) return;
+
+    const item = kcItemTypes[
+        Math.floor(Math.random() * kcItemTypes.length)
+    ];
+
+    kittyData.activeItem = {
+        ...item,
+        id: Date.now().toString() +
+            Math.random().toString(16).slice(2)
+    };
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+function kcCollectItem() {
+    const item = kittyData.activeItem;
+    if (!item) return;
+
+    kittyData.inventory.push({
+        ...item
+    });
+
+    kittyData.activeItem = null;
+    kittyData.nextItemAt = Date.now() + 300000;
+
+    kcMessage(item.name + " collected! Check your inventory.");
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+function kcUseItem(id) {
+    const index = kittyData.inventory.findIndex(
+        item => item.id === id
+    );
+
+    if (index === -1) return;
+
+    const item = kittyData.inventory[index];
+
+    if (item.type === "cats") {
+        kcAddCats(item.amount);
+    } else if (item.type === "kibble") {
+        kittyData.kibble += item.amount;
+    }
+
+    kittyData.inventory.splice(index, 1);
+
+    kcMessage(item.name + " used!");
+
+    saveKittyGame();
+    kcUpdateUI();
+}
+
+/* ---------- GOLDEN HOUR ---------- */
+
+/*
+   Golden Hour:
+   - Starts every 10 minutes.
+   - Lasts 2 minutes.
+   - Gives a 5x multiplier.
+*/
+
+function kcUpdateGoldenHour() {
+    const now = Date.now();
+
+    if (
+        now >= kittyData.nextGoldenAt &&
+        now >= kittyData.goldenActiveUntil
+    ) {
+        kittyData.goldenActiveUntil = now + 120000;
+        kittyData.nextGoldenAt = now + 600000;
+
+        kcMessage("🌅 GOLDEN HOUR! 5X MULTIPLIER!");
+        saveKittyGame();
+    }
+
+    const status = document.getElementById("kcGoldenStatus");
+    const progress = document.getElementById("kcGoldenProgress");
+
+    if (!status || !progress) return;
+
+    if (now < kittyData.goldenActiveUntil) {
+        const remaining = Math.ceil(
+            (kittyData.goldenActiveUntil - now) / 1000
+        );
+
+        status.textContent =
+            "ACTIVE! " + remaining + " seconds left!";
+
+        progress.style.width =
+            (remaining / 120 * 100) + "%";
+    } else {
+        const remaining = Math.max(
+            0,
+            Math.ceil((kittyData.nextGoldenAt - now) / 1000)
+        );
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        status.textContent =
+            "Next Golden Hour: " + minutes + "m " + seconds + "s";
+
+        progress.style.width =
+            ((600 - Math.min(600, remaining)) / 600 * 100) + "%";
+    }
+}
+
+/* ---------- MAIN GAME TICK ---------- */
+
+function kcGameTick() {
+    if (!document.getElementById("kcCats")) return;
+
+    if (kittyData.autoLevel > 0) {
+        kcAddCats(
+            kittyData.autoLevel * kcGetMultiplier()
+        );
+    }
+
+    kcUpdateGoldenHour();
+
+    if (
+        Date.now() >= kittyData.nextItemAt &&
+        !kittyData.activeItem
+    ) {
+        kcSpawnItem();
+    }
+
+    kcUpdateUI();
+}
+/* =========================================
+   NEW PART 3: COOKIE CLICKER STYLE
+   CHUNK 1 OF 3: LAYOUT AND DISPLAY
+========================================= */
+
+const kittyClickerStyle = document.createElement("style");
+
+kittyClickerStyle.textContent = `
+.kc {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    color: #f5e8d0;
+    font-family: Arial, sans-serif;
+}
+
+.kc * {
+    box-sizing: border-box;
+}
+
+.kc-header {
+    text-align: center;
+    padding: 18px;
+    background: #38271f;
+    border-radius: 14px;
+    margin-bottom: 15px;
+}
+
+.kc-header h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.kc-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.kc-stats div {
+    background: #4b3529;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.kc-stats strong,
+.kc-stats span {
+    display: block;
+}
+
+.kc-stats span {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 6px;
+    color: #ffd477;
+    overflow-wrap: anywhere;
+}
+
+.kc-main-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
+    gap: 15px;
+    align-items: start;
+}
+
+.kc-left {
+    min-width: 0;
+    text-align: center;
+}
+
+.kc-right {
+    min-width: 0;
+    background: #38271f;
+    border-radius: 12px;
+    padding: 12px;
+    max-height: 850px;
+    overflow-y: auto;
+}
+
+.kc-maxwell-area {
+    background: #4b3529;
+    border-radius: 14px;
+    padding: 25px 12px;
+    margin-bottom: 15px;
+}
+
+.kc-maxwell-button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.1s;
+}
+
+.kc-maxwell-button:hover {
+    transform: scale(1.04);
+}
+
+.kc-maxwell-button:active {
+    transform: scale(0.94);
+}
+
+.kc-maxwell-button img {
+    width: min(320px, 75vw);
+    height: min(320px, 75vw);
+    object-fit: cover;
+    border-radius: 50%;
+    border: 6px solid #e6b65d;
+}
+
+.kc-message {
+    color: #ffd477;
+    min-height: 25px;
+    font-weight: bold;
+}
+
+.kc-panel {
+    background: #4b3529;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 14px;
+}
+
+.kc-panel h2 {
+    margin-top: 0;
+}
+
+.kc-shop-section {
+    border-bottom: 2px solid #71513c;
+    padding-bottom: 14px;
+    margin-bottom: 15px;
+}
+
+.kc-shop-section h3 {
+    color: #ffd477;
+    margin-bottom: 10px;
+}
+
+.kc-upgrade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #604535;
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 9px;
+}
+
+.kc-upgrade p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+.kc-upgrade small {
+    display: block;
+    color: #e7cda9;
+    margin-top: 4px;
+}
+
+.kc button {
+    background: #d99b45;
+    color: #2d1c12;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.kc button:hover {
+    background: #ffc56b;
+}
+
+.kc button:disabled {
+    background: #777;
+    color: #ddd;
+    cursor: not-allowed;
+}
+
+.kc-crate {
+    background: #604535;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.kc-golden {
+    background: #624a20;
+    border: 2px solid #e8b94f;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.kc-progress {
+    width: 100%;
+    height: 12px;
+    background: #30251c;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.kc-progress div {
+    height: 100%;
+    width: 0%;
+    background: #ffd34f;
+    transition: width 0.3s;
+}
+
+.kc-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+}
+
+.kc-cat-card {
+    background: #604535;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.kc-cat-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 9px;
+    display: block;
+    margin: 0 auto 8px;
+}
+
+.kc-cat-fallback {
+    font-size: 45px;
+}
+
+.kc-bought {
+    border: 2px solid #70c879;
+}
+
+.kc-inventory {
+    margin-top: 15px;
+}
+
+@media (max-width: 750px) {
+    .kc-main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .kc-right {
+        max-height: none;
+    }
+
+    .kc-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+`;
+
+if (!document.getElementById("kittyClickerNewStyle")) {
+    kittyClickerStyle.id = "kittyClickerNewStyle";
+    document.head.appendChild(kittyClickerStyle);
+}
+
+
+// Update all game displays
+function kcUpdateUI() {
+    const cats = document.getElementById("kcCats");
+    if (!cats) return;
+
+    document.getElementById("kcYarn").textContent =
+        kcFormat(kittyData.yarn);
+
+    document.getElementById("kcRebirths").textContent =
+        kcFormat(kittyData.rebirths);
+
+    cats.textContent = kcFormat(kittyData.cats);
+
+    document.getElementById("kcMultiplier").textContent =
+        "x" + kcFormat(kcGetMultiplier());
+
+    document.getElementById("kcCrateCost").textContent =
+        kcFormat(kcCrateCost());
+
+    const shop = document.getElementById("kcShopUpgrades");
+
+    if (shop) {
+        shop.innerHTML = `
+            <div class="kc-upgrade">
+                <div>
+                    <strong>Stronger Clicks</strong>
+                    <p>Make every click more powerful.</p>
+                    <small>Level: ${kittyData.clickLevel}</small>
+                    <small>Cost: ${kcFormat(10 * Math.pow(2, kittyData.clickLevel))} cats</small>
+                </div>
+                <button onclick="kcBuyShopUpgrade('click')">BUY</button>
+            </div>
+
+            <div class="kc-upgrade">
+                <div>
+                    <strong>Automatic Cat Collector</strong>
+                    <p>Earn cats automatically!</p>
+                    <small>Level: ${kittyData.autoLevel}</small>
+                    <small>Cost: ${kcFormat(100 * Math.pow(2, kittyData.autoLevel))} cats</small>
+                </div>
+                <button onclick="kcBuyShopUpgrade('auto')">BUY</button>
+            </div>
+        `;
+    }
+
+    const yarnShop = document.getElementById("kcYarnUpgrades");
+
+    if (yarnShop) {
+        const upgrades = [
+            {
+                id: "god",
+                name: "Cat God Blessing",
+                description: "The Cat Gods have noticed you.",
+                level: kittyData.catGodLevel
+            },
+            {
+                id: "house",
+                name: "Better House",
+                description: "The cats love the new furniture!",
+                level: kittyData.houseLevel
+            },
+            {
+                id: "bowl",
+                name: "Cat Bowl",
+                description: "FINALLY! I'VE BEEN STARVING!",
+                level: kittyData.bowlLevel
+            }
+        ];
+
+        yarnShop.innerHTML = upgrades.map(upgrade => `
+            <div class="kc-upgrade">
+                <div>
+                    <strong>${upgrade.name}</strong>
+                    <p>${upgrade.description}</p>
+                    <small>Level: ${upgrade.level}</small>
+                    <small>Cost: ${kcFormat(Math.pow(2, upgrade.level))} Yarn</small>
+                </div>
+                <button onclick="kcBuyYarnUpgrade('${upgrade.id}')">BUY</button>
+            </div>
+        `).join("");
+    }
+
+    const upgradeList = document.getElementById("kcUpgradeList");
+
+    if (upgradeList) {
+        upgradeList.innerHTML = kcCatUpgrades.map((upgrade, index) => {
+            const bought = kittyData.purchasedUpgrades.includes(index);
+
+            return `
+                <div class="kc-upgrade ${bought ? "kc-bought" : ""}">
+                    <div>
+                        <strong>${upgrade[0]}</strong>
+                        <p>${upgrade[1]}</p>
+                        <small>${bought ? "PURCHASED" : "Cost: " + kcFormat(kcUpgradeCost(index)) + " cats"}</small>
+                    </div>
+                    <button
+                        onclick="kcBuyCatUpgrade(${index})"
+                        ${bought ? "disabled" : ""}
+                    >
+                        ${bought ? "OWNED" : "BUY"}
+                    </button>
+                </div>
+            `;
+        }).join("");
+    }
+
+    const catInventory = document.getElementById("kcCatInventory");
+
+    if (catInventory) {
+        catInventory.innerHTML = kittyData.ownedCats.length
+            ? kittyData.ownedCats.map(cat => {
+                const equipped = kittyData.equippedCats.includes(cat.id);
+
+                return `
+                    <div class="kc-cat-card">
+                        <img src="${cat.image}" alt="${cat.name}"
+                            onerror="this.style.display='none';">
+                        <strong>${cat.name}</strong>
+                        <p>${cat.rarity}</p>
+                        <small>Multiplier: x${kcFormat(cat.multiplier)}</small>
+                        <button onclick="kcEquipCat('${cat.id}')">
+                            ${equipped ? "UNEQUIP" : "EQUIP"}
+                        </button>
+                    </div>
+                `;
+            }).join("")
+            : "<p>You don't own any cats yet. Buy a crate!</p>";
+    }
+
+    saveKittyGame();
+}
+/* =========================================
+   CHUNK 2 OF 3: COOKIE CLICKER GAME LAYOUT
+========================================= */
+
+function startKittyClicker() {
+    const gameArea = document.getElementById("gameArea");
+
+    if (!gameArea) {
+        console.error("Kitty Clicker: gameArea not found!");
+        return;
+    }
+
+    kittyData = loadKittyGame();
+
+    gameArea.innerHTML = `
+        <div class="kc">
+
+            <header class="kc-header">
+                <h1>🐈 KITTY CLICKER 🐈</h1>
+                <p>Collect cats. Buy cats. Become the Cat Overlord.</p>
+            </header>
+
+            <section class="kc-stats">
+                <div>
+                    <strong>🐾 CATS</strong>
+                    <span id="kcCats">0</span>
+                </div>
+
+                <div>
+                    <strong>🧶 YARN</strong>
+                    <span id="kcYarn">0</span>
+                </div>
+
+                <div>
+                    <strong>🔄 REBIRTHS</strong>
+                    <span id="kcRebirths">0</span>
+                </div>
+
+                <div>
+                    <strong>✨ MULTIPLIER</strong>
+                    <span id="kcMultiplier">x1</span>
+                </div>
+            </section>
+
+            <div class="kc-main-layout">
+
+                <!-- LEFT SIDE: MAXWELL AND COLLECTION -->
+
+                <div class="kc-left">
+
+                    <section class="kc-maxwell-area">
+                        <h2>CLICK MAXWELL!</h2>
+                        <p>Every click earns you cats.</p>
+
+                        <button
+                            class="kc-maxwell-button"
+                            onclick="kcClickMaxwell()"
+                        >
+                            <img
+                                src="https://cataas.com/cat"
+                                alt="Maxwell"
+                                onerror="this.parentElement.innerHTML='🐈';"
+                            >
+                        </button>
+
+                        <h3 id="kcClickAmount">Click to earn cats!</h3>
+
+                        <p id="kcMessage" class="kc-message">
+                            Maxwell is ready. Probably.
+                        </p>
+                    </section>
+
+                    <section class="kc-golden">
+                        <h2>🌟 GOLDEN HOUR 🌟</h2>
+
+                        <p id="kcGoldenStatus">
+                            Loading Golden Hour...
+                        </p>
+
+                        <div class="kc-progress">
+                            <div id="kcGoldenProgress"></div>
+                        </div>
+
+                        <small>
+                            Every 10 minutes, get 5x multiplier
+                            for 2 minutes!
+                        </small>
+                    </section>
+
+                    <section class="kc-panel">
+                        <h2>🐱 YOUR CAT COLLECTION</h2>
+                        <p>Equip up to 3 cats to increase your multiplier!</p>
+
+                        <div id="kcCatInventory" class="kc-cat-grid"></div>
+                    </section>
+
+                    <section class="kc-panel kc-inventory">
+                        <h2>🎁 YOUR ITEMS</h2>
+                        <div id="kcItemsInventory"></div>
+                        <div id="kcSpawnedItem"></div>
+                    </section>
+
+                </div>
+
+
+                <!-- RIGHT SIDE: PERMANENT SHOP -->
+
+                <aside class="kc-right">
+
+                    <h2>🛒 CAT SHOP</h2>
+
+                    <section class="kc-shop-section">
+                        <h3>📦 CAT CRATES</h3>
+
+                        <div class="kc-crate">
+                            <h3>YourLocalCatGuy</h3>
+
+                            <p>
+                                Buy a crate and discover a random cat!
+                            </p>
+
+                            <p>
+                                Cost:
+                                <strong id="kcCrateCost">0</strong> cats
+                            </p>
+
+                            <button onclick="kcBuyCrate()">
+                                BUY CAT CRATE
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="kc-shop-section">
+                        <h3>⬆️ CAT UPGRADES</h3>
+
+                        <div id="kcShopUpgrades"></div>
+                    </section>
+
+                    <section class="kc-shop-section">
+                        <h3>⭐ SPECIAL CAT UPGRADES</h3>
+
+                        <div id="kcUpgradeList"></div>
+                    </section>
+
+                    <section class="kc-shop-section">
+                        <h3>🧶 YARN UPGRADES</h3>
+
+                        <div id="kcYarnUpgrades"></div>
+                    </section>
+
+                    <section class="kc-shop-section">
+                        <h3>🔄 REBIRTH</h3>
+
+                        <p>
+                            Reach 1 trillion cats to rebirth
+                            and earn 1 Yarn!
+                        </p>
+
+                        <button onclick="kcRebirth()">
+                            REBIRTH
+                        </button>
+                    </section>
+
+                </aside>
+
+            </div>
+
+            <footer class="kc-footer">
+                <p>meow.gg • Powered by cats 🐾</p>
+            </footer>
+
+        </div>
+    `;
+
+    // Draw the initial game information.
+    kcUpdateUI();
+
+    // Stop an older game loop if one exists.
+    if (typeof kittyLoop !== "undefined") {
+        clearInterval(kittyLoop);
+    }
+
+    // Start the game loop.
+    kittyLoop = setInterval(kcGameTick, 1000);
+
+    kcGameTick();
+    saveKittyGame();
+}
+/* =========================================
+   CHUNK 3 OF 3: ITEMS, TIMERS AND GAME MENU
+========================================= */
+
+// Add item inventory and Golden Hour information
+// without replacing the main interface updater.
+
+const kcPreviousUpdateUI = kcUpdateUI;
+
+kcUpdateUI = function() {
+    kcPreviousUpdateUI();
+
+    // Item inventory
+    const itemInventory = document.getElementById("kcItemsInventory");
+
+    if (itemInventory) {
+        if (!kittyData.inventory.length) {
+            itemInventory.innerHTML = "<p>Your inventory is empty!</p>";
+        } else {
+            itemInventory.innerHTML = kittyData.inventory.map((item, index) => `
+                <div class="kc-upgrade">
+                    <div>
+                        <strong>${item.name || item.type || "Mystery Item"}</strong>
+                    </div>
+                    <button onclick="kcUseItem(${index})">USE</button>
+                </div>
+            `).join("");
+        }
+    }
+
+    // Spawned collectible item
+    const spawnedItem = document.getElementById("kcSpawnedItem");
+
+    if (spawnedItem) {
+        if (kittyData.activeItem) {
+            spawnedItem.innerHTML = `
+                <div class="kc-upgrade">
+                    <strong>🎁 ${kittyData.activeItem.name || "Mystery Item"}</strong>
+                    <button onclick="kcCollectItem()">COLLECT</button>
+                </div>
+            `;
+        } else {
+            spawnedItem.innerHTML = "";
+        }
+    }
+
+    // Golden Hour timer
+    const goldenStatus = document.getElementById("kcGoldenStatus");
+    const goldenProgress = document.getElementById("kcGoldenProgress");
+
+    if (goldenStatus && goldenProgress) {
+        const now = Date.now();
+        const remaining = kittyData.goldenActiveUntil - now;
+
+        if (remaining > 0) {
+            const seconds = Math.ceil(remaining / 1000);
+
+            goldenStatus.textContent =
+                `🌟 GOLDEN HOUR ACTIVE! ${seconds} seconds remaining!`;
+
+            goldenProgress.style.width =
+                Math.min(100, (remaining / 120000) * 100) + "%";
+        } else {
+            const wait = Math.max(0, kittyData.nextGoldenAt - now);
+            const minutes = Math.floor(wait / 60000);
+            const seconds = Math.floor((wait % 60000) / 1000);
+
+            goldenStatus.textContent =
+                `Next Golden Hour: ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+            goldenProgress.style.width = "0%";
+        }
+    }
+};
+
+
+/* =========================================
+   RESTORE KITTY CLICKER IN THE GAMES MENU
+========================================= */
+
+const kcOriginalRenderGames = renderGames;
+
+renderGames = function() {
+    kcOriginalRenderGames();
+
+    const library = document.querySelector(".game-library");
+
+    if (!library || document.getElementById("kittyClickerCard")) {
+        return;
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "game-card";
+    card.id = "kittyClickerCard";
+
+    card.innerHTML = `
+        <div class="game-icon">🐈</div>
+        <h2>Kitty Clicker</h2>
+        <p>
+            Click Maxwell, collect meme cats,
+            equip your favourites and build a
+            trillion-cat empire!
+        </p>
+        <button type="button">Play now</button>
+    `;
+
+    card.querySelector("button").onclick = event => {
+        event.stopPropagation();
+        startKittyClicker();
+    };
+
+    card.onclick = startKittyClicker;
+
+    library.appendChild(card);
+};
+
+
+// Refresh the Games menu.
+renderGames();
+
+console.log("🐈 Kitty Clicker successfully loaded!");
+
 </script>
 </body>
 </html>
