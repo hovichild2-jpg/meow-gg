@@ -4,7 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>meow.gg</title>
+<div id="accountModal">
+    <div class="account-box">
+        <h2>🐱 meow.gg Account</h2>
 
+        <div id="accountLoggedOut">
+            <input id="accountUsername" type="text"
+                placeholder="Public username (sign up only)"
+                maxlength="20">
+
+            <input id="accountEmail" type="email"
+                placeholder="Email address">
+
+            <input id="accountPassword" type="password"
+                placeholder="Password">
+
+            <button onclick="createAccount()">Sign Up</button>
+            <button onclick="loginAccount()">Log In</button>
+        </div>
+
+        <div id="accountLoggedIn" style="display:none;">
+            <p>Logged in as <strong id="accountDisplayName"></strong></p>
+            <button onclick="logoutAccount()">Log Out</button>
+        </div>
+
+        <p id="accountMessage"></p>
+        <button onclick="closeAccount()">Close</button>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 * {
     margin: 0;
@@ -526,6 +554,60 @@ footer {
     .address-bar { flex-wrap: wrap; }
     .address-bar input { flex-basis: 100%; }
 }
+<style>
+#accountModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.85);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#accountModal.open {
+    display: flex;
+}
+
+.account-box {
+    width: 100%;
+    max-width: 420px;
+    background: #151515;
+    border: 1px solid #383838;
+    border-radius: 16px;
+    padding: 25px;
+}
+
+.account-box h2 {
+    margin-bottom: 15px;
+}
+
+.account-box input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    background: #080808;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+.account-box button {
+    padding: 11px 15px;
+    margin: 6px 4px 0 0;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+#accountMessage {
+    color: #aaa;
+    margin-top: 14px;
+    line-height: 1.5;
+}
 </style>
 </head>
 
@@ -573,12 +655,13 @@ footer {
         </div>
 
         <div class="nav-links">
-            <button onclick="showPage('home')" id="nav-home">Home</button>
-            <button onclick="showPage('search')" id="nav-search">Search</button>
-            <button onclick="showPage('games')" id="nav-games">Games</button>
-            <button onclick="showPage('ai')" id="nav-ai">AI</button>
-        </div>
-    </nav>
+    <button onclick="showPage('home')" id="nav-home">Home</button>
+    <button onclick="showPage('search')" id="nav-search">Search</button>
+    <button onclick="showPage('games')" id="nav-games">Games</button>
+    <button onclick="showPage('ai')" id="nav-ai">AI</button>
+    <button onclick="openAccount()" id="accountButton">👤 Account</button>
+</div>    
+</nav>
 
     <main class="page-content" id="pageContent">
         <section class="home-page">
@@ -2693,12 +2776,10 @@ function kcBuyYarnUpgrade(type) {
 }
 
 /* ---------- REBIRTH ---------- */
-
-function kcRebirth() {
-    if (kittyData.cats < 1e12) {
-        kcMessage("You need 1 trillion cats to rebirth!");
-        return;
-    }
+ if (kittyData.cats < 1e9) {
+    kcMessage("You need 1 billion cats to rebirth!");
+    return;
+}
 
     kittyData.cats = 0;
     kittyData.yarn += 1;
@@ -3432,8 +3513,8 @@ function startKittyClicker() {
                         <h3>🔄 REBIRTH</h3>
 
                         <p>
-                            Reach 1 trillion cats to rebirth
-                            and earn 1 Yarn!
+                            Reach 1 billion cats to rebirth
+and earn 1 Yarn!
                         </p>
 
                         <button onclick="kcRebirth()">
@@ -3590,5 +3671,170 @@ renderGames();
 console.log("🐈 Kitty Clicker successfully loaded!");
 
 </script>
+
+<script>
+/* =====================================
+   MEOW.GG ACCOUNT SYSTEM
+===================================== */
+
+// Paste your Supabase Project URL and Publishable key below.
+// Keep these values in your own file. Do not post them in chat.
+const MEOW_SUPABASE_URL = "https://aeqqrfcdpmkewpjxsdti.supabase.co";
+const MEOW_SUPABASE_KEY = "sb_publishable_gZ0x0Vmb_cmg4jvlIbOKog_wUddO-JE";
+
+const meowAuthClient = window.supabase.createClient(
+    MEOW_SUPABASE_URL,
+    MEOW_SUPABASE_KEY
+);
+
+function openAccount() {
+    document.getElementById("accountModal").classList.add("open");
+    updateAccountDisplay();
+}
+
+function closeAccount() {
+    document.getElementById("accountModal").classList.remove("open");
+}
+
+function accountMessage(message) {
+    document.getElementById("accountMessage").textContent = message;
+}
+
+async function updateAccountDisplay() {
+    const { data: { user } } = await meowAuthClient.auth.getUser();
+
+    const loggedOut = document.getElementById("accountLoggedOut");
+    const loggedIn = document.getElementById("accountLoggedIn");
+    const displayName = document.getElementById("accountDisplayName");
+
+    if (user) {
+        loggedOut.style.display = "none";
+        loggedIn.style.display = "block";
+
+        const { data: profile } = await meowAuthClient
+            .from("profiles")
+            .select("username")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        displayName.textContent =
+            profile?.username || "Player";
+
+        accountMessage("You're signed in! 🐱");
+    } else {
+        loggedOut.style.display = "block";
+        loggedIn.style.display = "none";
+        accountMessage("Create an account or log in!");
+    }
+}
+
+async function createAccount() {
+    const username = document
+        .getElementById("accountUsername").value.trim();
+
+    const email = document
+        .getElementById("accountEmail").value.trim();
+
+    const password = document
+        .getElementById("accountPassword").value;
+
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+        accountMessage(
+            "Username must be 3–20 characters and use only letters, numbers, or underscores."
+        );
+        return;
+    }
+
+    if (!email || !password) {
+        accountMessage("Enter your email and password!");
+        return;
+    }
+
+    accountMessage("Creating your account...");
+
+    const { data, error } = await meowAuthClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: {
+                username: username
+            },
+            emailRedirectTo: window.location.origin
+        }
+    });
+
+    if (error) {
+        accountMessage("Account creation failed: " + error.message);
+        return;
+    }
+
+    if (data.session) {
+        await updateAccountDisplay();
+        accountMessage("Welcome to meow.gg! 🐾");
+    } else {
+        accountMessage(
+            "Almost done! Check your email for a confirmation link, then come back and log in."
+        );
+    }
+}
+
+async function loginAccount() {
+    const email = document
+        .getElementById("accountEmail").value.trim();
+
+    const password = document
+        .getElementById("accountPassword").value;
+
+    if (!email || !password) {
+        accountMessage("Enter your email and password!");
+        return;
+    }
+
+    accountMessage("Logging in...");
+
+    const { error } = await meowAuthClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        accountMessage("Login failed: " + error.message);
+        return;
+    }
+
+    await updateAccountDisplay();
+    accountMessage("Welcome back! 😸");
+}
+
+async function logoutAccount() {
+    accountMessage("Logging out...");
+
+    const { error } = await meowAuthClient.auth.signOut();
+
+    if (error) {
+        accountMessage("Logout failed: " + error.message);
+        return;
+    }
+
+    await updateAccountDisplay();
+    accountMessage("You have logged out.");
+}
+
+// Keep the account window updated when login state changes.
+meowAuthClient.auth.onAuthStateChange(() => {
+    updateAccountDisplay();
+});
+
+// Restore the current login when the page loads.
+updateAccountDisplay();
+
+// Close the account window with Escape.
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeAccount();
+    }
+});
+</script>
+
 </body>
 </html>
